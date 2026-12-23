@@ -4,7 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — MandateCheck</title>
-<meta name="description" content="MandateCheck Privacy Policy: the demo stores everything locally in your browser. No server, no tracking, no cookies, no data leaves your device.">
+<meta name="description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="Privacy Policy — MandateCheck">
+<meta property="og:description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/privacy.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Privacy Policy — MandateCheck">
+<meta name="twitter:description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -33,7 +41,7 @@
     <p class="sec-sub">Last updated: 23 December 2026. The short version: we cannot see your data, because it never leaves your browser.</p>
     <div class="card prose">
       <h2>1. What we collect</h2>
-      <p><strong>Nothing is sent to us.</strong> MandateCheck currently has no server and no analytics. The demo does not use tracking cookies, advertising pixels, or third-party trackers.</p>
+      <p><strong>Only mandate fields are sent.</strong> Creating or verifying a mandate sends the agent name, action, amount and expiry (or the signed token) to the live API so it can sign/check the token. MandateCheck has no analytics. The demo does not use tracking cookies, advertising pixels, or third-party trackers.</p>
       <h2>2. What is stored, and where</h2>
       <p>To make the demo work, the following is saved in your browser's local storage (localStorage) on your own device:</p>
       <ul>
@@ -65,7 +73,7 @@
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
       <a href="index.html#features">Features</a>
