@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About — MandateCheck</title>
 <meta name="description" content="About MandateCheck: an idea-stage demo building scoped, expiring, revocable permission mandates for AI agents.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="About — MandateCheck">
+<meta property="og:description" content="About MandateCheck: an idea-stage demo building scoped, expiring, revocable permission mandates for AI agents.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/about.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="About — MandateCheck">
+<meta name="twitter:description" content="About MandateCheck: an idea-stage demo building scoped, expiring, revocable permission mandates for AI agents.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -37,8 +45,8 @@
       <p>MandateCheck turns that sentence into a mandate: one agent, one allowed action, a maximum amount, and an expiry. Before the agent acts, one check returns <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason, and every check is written to an audit log.</p>
       <h2>Where the product stands today</h2>
       <ul>
-        <li><strong>Working demo, in your browser.</strong> Signup, dashboard, mandate creation, verification, revoke and audit log all work today — locally, using your browser's storage. No server, no data leaves your device.</li>
-        <li><strong>Idea / validation stage.</strong> There is no hosted API yet, no paying customers, and no revenue. We would rather say that plainly than dress it up.</li>
+        <li><strong>Working product, live API.</strong> Signup and the audit log run in your browser; mandate creation and verification call the live signed-token API (POST /api/mandates, POST /api/verify), with a labeled local demo fallback.</li>
+        <li><strong>Idea / validation stage.</strong> The signed-token API is live, but there are no paying customers and no revenue yet. We would rather say that plainly than dress it up.</li>
         <li><strong>Planned next:</strong> a hosted verification API (the Team tier on the <a href="pricing.html">pricing page</a>) so checks happen server-side, where an agent cannot bypass them — plus webhooks and shared audit logs.</li>
       </ul>
       <h2>How we work</h2>
@@ -58,7 +66,7 @@
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
       <a href="index.html#features">Features</a>
