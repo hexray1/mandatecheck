@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrations — MandateCheck</title>
+<meta name="description" content="How MandateCheck permission checks will plug into Shopify, WooCommerce, MCP servers, Stripe checkout and any REST API. All integrations are planned or guide-stage — no live connectors yet.">
+<meta property="og:title" content="Integrations — MandateCheck">
+<meta property="og:description" content="Planned integration guides: put a mandate check in front of your agent's checkout, refund, booking or tool call.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.int-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.int-head h3{margin-bottom:0}
+.badge-planned{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+.badge-guide{background:var(--lilac);color:var(--violet);border:1px solid #ddd6fe}
+.steps{list-style:none;counter-reset:st;margin:16px 0 4px}
+.steps li{counter-increment:st;position:relative;padding:0 0 12px 42px;color:var(--muted);font-size:.93rem}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#141210;color:#fff;font-weight:800;font-size:.82rem;display:grid;place-items:center}
+.steps li strong{color:var(--ink)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 4px;font-size:.85rem;font-weight:650}
+.flow span{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.flow span.gate{background:var(--lilac);border-color:#ddd6fe;color:var(--violet)}
+.flow i{color:var(--dim);font-style:normal}
+.code{background:#141210;color:#e9e2d4;border-radius:18px;padding:20px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.65;text-align:left}
+.code .k{color:#c4b5fd}.code .s{color:#fcd34d}.code .c{color:#8a8172}
+.honest{background:var(--amber-bg);border:1px solid #fde68a;color:#92400e;border-radius:18px;padding:16px 20px;font-size:.93rem;max-width:820px;margin:0 auto 40px;text-align:left}
+@media(max-width:520px){.steps li{padding-left:38px}.code{font-size:.78rem;padding:16px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="integrations.html" class="on">Integrations</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap">
+    <div class="sec-tag">Integrations</div>
+    <h1 class="sec-title">One check, in front of any action</h1>
+    <p class="sec-sub">Wherever your agent is about to spend, refund, book or call a tool, a mandate check goes first: <strong>ALLOWED</strong> or <strong>BLOCKED</strong>, with the exact reason, logged either way.</p>
+    <div class="honest"><strong>Honest status:</strong> MandateCheck's signed-token API is live today (POST /api/mandates, POST /api/verify); there is no platform connector yet, and we have no partnership with any platform named below — the names describe where <em>your</em> agent runs. Each card is labeled <strong>Planned</strong> (on the roadmap) or <strong>Guide</strong> (the integration pattern is documented here so you can see exactly how it will work).</div>
+
+    <div class="grid2">
+      <article class="card">
+        <div class="icon">🛍️</div>
+        <div class="int-head"><h3>Shopify</h3><span class="badge badge-planned">PLANNED</span></div>
+        <p>For store agents that issue refunds, edit orders or create discount codes. The mandate caps what the agent may do per order — for example, refunds up to ₹500, expiring in 30 days — and every attempt is checked before it reaches the store.</p>
+        <div class="flow"><span>Agent request</span><i>→</i><span class="gate">MandateCheck</span><i>→</i><span>Refund / order edit</span></div>
+        <ol class="steps">
+          <li><strong>Create the mandate</strong> — agent name, action (e.g. <span class="mono">refund</span>), max amount, expiry.</li>
+          <li><strong>Check before acting</strong> — your agent (or a small middleware in front of it) sends the mandate code, action and amount for verification.</li>
+          <li><strong>Proceed only on ALLOWED</strong> — a BLOCKED result returns the reason (over limit, expired, revoked) and the store is never touched.</li>
+          <li><strong>Audit</strong> — allowed and blocked attempts both land in the audit log for later review.</li>
+        </ol>
+        <p>Planned delivery: a Shopify app / webhook-based connector once the hosted verification API ships. Until then, the pattern above works with the generic REST guide below.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">🧩</div>
+        <div class="int-head"><h3>WooCommerce</h3><span class="badge badge-guide">INTEGRATION GUIDE</span></div>
+        <p>For WordPress store agents handling refunds, coupons or order status changes. A mandate check sits in the same hook your agent already uses, so an over-limit refund is stopped before WooCommerce processes it.</p>
+        <div class="flow"><span>Agent request</span><i>→</i><span class="gate">MandateCheck</span><i>→</i><span>WooCommerce action</span></div>
+        <ol class="steps">
+          <li><strong>Create the mandate</strong> — e.g. agent <span class="mono">support-bot</span>, action <span class="mono">refund</span>, max ₹1,000, expires end of month.</li>
+          <li><strong>Gate the hook</strong> — in the code path that triggers the refund or coupon, call the verification check first with the amount.</li>
+          <li><strong>Branch on the verdict</strong> — ALLOWED continues to WooCommerce; BLOCKED stops, logs the reason, and can route the case to a human.</li>
+          <li><strong>Revoke anytime</strong> — kill the mandate and the agent's next attempt is blocked immediately, no key rotation needed.</li>
+        </ol>
+        <p>Planned delivery: a WordPress plugin wrapping this guide. The guide itself needs only one HTTP call from your existing agent code.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">🔌</div>
+        <div class="int-head"><h3>MCP servers</h3><span class="badge badge-guide">INTEGRATION GUIDE</span></div>
+        <p>The most natural fit. An MCP tool call is exactly the moment permission matters: before the tool runs, check the mandate for that tool name and amount. Tools outside the mandate never execute.</p>
+        <div class="flow"><span>Model picks tool</span><i>→</i><span class="gate">MandateCheck</span><i>→</i><span>Tool executes</span></div>
+        <ol class="steps">
+          <li><strong>Map tools to actions</strong> — one mandate per sensitive tool, e.g. <span class="mono">issue_refund</span> capped at ₹500, <span class="mono">send_campaign</span> capped by budget.</li>
+          <li><strong>Wrap the tool handler</strong> — the wrapper verifies mandate code + action + amount before calling the real tool.</li>
+          <li><strong>Return BLOCKED as a tool result</strong> — the model sees the reason (“amount ₹1,200 exceeds mandate limit ₹500”) and can ask a human instead of retrying blindly.</li>
+          <li><strong>Keep the audit trail</strong> — every tool attempt, allowed or blocked, is recorded with its reason.</li>
+        </ol>
+        <p>Planned delivery: a drop-in MCP wrapper package. The wrapper pattern in this guide works with any MCP server you already run.</p>
+      </article>
+
+      <article class="card">
+        <div class="icon">💳</div>
+        <div class="int-head"><h3>Stripe checkout</h3><span class="badge badge-planned">PLANNED</span></div>
+        <p>For purchasing agents that create Checkout Sessions or payment links. The check happens <em>before</em> the session exists, so an agent can never even start a payment above its mandate. MandateCheck does not process payments itself — it only verifies permission.</p>
+        <div class="flow"><span>Agent wants to buy</span><i>→</i><span class="gate">MandateCheck</span><i>→</i><span>Checkout Session</span></div>
+        <ol class="steps">
+          <li><strong>Create the mandate</strong> — e.g. agent <span class="mono">procurement</span>, action <span class="mono">checkout</span>, max ₹10,000 per purchase, 7-day expiry.</li>
+          <li><strong>Verify the cart total</strong> — before creating the session, send the total for a mandate check.</li>
+          <li><strong>Create the session only on ALLOWED</strong> — BLOCKED means no session, no link, no charge path at all.</li>
+          <li><strong>Reconcile later</strong> — the audit log shows which mandate authorized each purchase.</li>
+        </ol>
+        <p>Planned delivery: a server-side helper for the hosted API. No affiliation with Stripe is claimed — this is a pattern for your own checkout code.</p>
+      </article>
+    </div>
+
+    <article class="card mt" style="border-radius:30px">
+      <div class="icon">🌐</div>
+      <div class="int-head"><h3>Generic REST — anything else</h3><span class="badge badge-guide">INTEGRATION GUIDE</span></div>
+      <p>If your agent can make an HTTP request, it can be mandate-checked. The live endpoint POST /api/verify takes the signed mandate token, the action and the amount, and returns a verdict with a machine-readable reason. The /v1 shape below is the planned hosted contract.</p>
+      <div class="flow"><span>Your agent / backend</span><i>→</i><span class="gate">POST /v1/verify</span><i>→</i><span>ALLOWED / BLOCKED</span></div>
+      <div class="code" role="img" aria-label="Planned API example: POST to /v1/verify with mandate code, action and amount, returning a BLOCKED verdict with reason">
+<span class="c"># Planned /v1 shape — live today: POST /api/verify with a signed token</span>
+POST /v1/verify
+{
+  <span class="k">"mandate_code"</span>: <span class="s">"MND-XXXXXX"</span>,
+  <span class="k">"action"</span>: <span class="s">"refund"</span>,
+  <span class="k">"amount"</span>: 1200
+}
+
+<span class="c"># Response</span>
+{
+  <span class="k">"verdict"</span>: <span class="s">"BLOCKED"</span>,
+  <span class="k">"reason"</span>: <span class="s">"Amount ₹1,200 exceeds mandate limit ₹500"</span>
+}</div>
+      <ol class="steps">
+        <li><strong>Create a mandate</strong> in the dashboard and copy its code.</li>
+        <li><strong>Call verify before the action</strong> — from your agent, your backend, or a gateway in front of either. Server-side is best: the agent cannot skip a check it does not control.</li>
+        <li><strong>Act only on ALLOWED</strong> — treat BLOCKED, timeouts and errors as “do not proceed” (fail closed).</li>
+        <li><strong>Read the audit log</strong> — every verification is recorded with time, action, amount and reason.</li>
+      </ol>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Try the demo verifier →</a><a class="btn" href="use-cases.html">See use cases</a></div>
+    </article>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="final-cta">
+      <h2>Want your stack on this list?</h2>
+      <p>Tell us where your agent runs and what it is allowed to do. Integration priorities follow real demand, not guesses.</p>
+      <a class="btn" href="contact.html">Request an integration →</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="use-cases.html">Use Cases</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — integrations are planned or guide-stage, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
