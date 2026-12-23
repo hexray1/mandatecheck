@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Terms of Service — MandateCheck</title>
 <meta name="description" content="MandateCheck Terms of Service for the free browser demo: local-only data, acceptable use, planned paid plans, and liability.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="Terms of Service — MandateCheck">
+<meta property="og:description" content="MandateCheck Terms of Service for the free browser demo: local-only data, acceptable use, planned paid plans, and liability.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/terms.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Terms of Service — MandateCheck">
+<meta name="twitter:description" content="MandateCheck Terms of Service for the free browser demo: local-only data, acceptable use, planned paid plans, and liability.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -33,7 +41,7 @@
     <p class="sec-sub">Last updated: 23 December 2026. Short, real terms for a demo-stage product — written to be read.</p>
     <div class="card prose">
       <h2>1. What MandateCheck is today</h2>
-      <p>MandateCheck is currently a free demo that runs entirely in your web browser. It lets you create scoped permission mandates for AI agents, run verification checks (ALLOWED / BLOCKED), keep an audit log, and revoke mandates. There is no hosted service, no server account, and no paid plan available for purchase at this time. Tiers shown on the <a href="pricing.html">pricing page</a> are planned and cannot be bought yet.</p>
+      <p>MandateCheck is currently a free service: your account and audit log run in your web browser, and mandate creation/verification use a live signed-token API (POST /api/mandates, POST /api/verify). There is no server account and no paid plan available for purchase at this time. Signed tokens remain valid until expiry — there is no server revocation endpoint yet. Tiers shown on the <a href="pricing.html">pricing page</a> are planned and cannot be bought yet.</p>
       <h2>2. Your data stays with you</h2>
       <p>Everything you enter — demo account details, mandates, audit log, settings and contact-form messages — is stored only in your browser's local storage on your device. We do not receive, see, or store it. Clearing your browser data permanently deletes it, and we cannot recover it for you. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
       <h2>3. Demo accounts</h2>
@@ -60,7 +68,7 @@
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
       <a href="index.html#features">Features</a>
