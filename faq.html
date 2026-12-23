@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — MandateCheck</title>
+<meta name="description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revoke, and pricing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html" class="on">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:780px">
+    <div class="sec-tag">FAQ</div>
+    <h1 class="sec-title">Questions, straight answers</h1>
+    <p class="sec-sub">What a mandate is, how verification works, what the demo really does with your data, and what it costs.</p>
+    <div id="faqList"></div>
+    <div class="card mt" style="text-align:center">
+      <h3>Still have a question?</h3>
+      <p style="margin-bottom:18px">Send it through the contact page, or just try the demo — it answers most questions faster than we can.</p>
+      <div class="flex" style="justify-content:center"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="contact.html">Contact us</a></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
