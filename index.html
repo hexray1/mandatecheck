@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MandateCheck — Verify What Your AI Agent Is Allowed To Do</title>
+<meta name="description" content="Create scoped mandates for AI agents. Verify every action before it runs. Full audit log. Revoke instantly.">
+<style>
+:root{--bg:#0a0910;--bg2:#12101c;--card:#171424;--card2:#1e1a30;--line:#2b2545;--text:#f2f0fa;--muted:#a79fc4;--dim:#6f6790;--violet:#8b5cf6;--violet2:#a78bfa;--violet-d:#6d28d9;--green:#34d399;--red:#f87171;--amber:#fbbf24;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:var(--violet2);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 400px at 50% -100px,rgba(139,92,246,.28),transparent 65%),radial-gradient(500px 300px at 90% 40%,rgba(109,40,217,.12),transparent 60%)}
+nav{position:sticky;top:0;z-index:50;background:rgba(10,9,16,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;color:var(--text)}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--violet-d));display:grid;place-items:center;font-size:1rem;box-shadow:0 4px 18px rgba(139,92,246,.45)}
+.logo span{color:var(--violet2)}
+.nav-links{display:flex;gap:22px;font-size:.92rem}
+.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--text)}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:11px;padding:11px 20px;font-size:.95rem;font-weight:600;transition:.18s;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-1px);border-color:var(--violet)}
+.btn-primary{background:linear-gradient(135deg,var(--violet),var(--violet-d));color:#fff;border:none;box-shadow:0 6px 24px rgba(139,92,246,.4)}
+.btn-primary:hover{box-shadow:0 8px 32px rgba(139,92,246,.6)}
+.btn-ghost{background:transparent}
+.btn-sm{padding:8px 14px;font-size:.85rem;border-radius:9px}
+.btn-danger{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.35)}
+.btn-danger:hover{border-color:var(--red)}
+main{position:relative;z-index:1}
+.hero{padding:84px 0 56px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.4);color:var(--violet2);padding:6px 14px;border-radius:99px;font-size:.82rem;font-weight:600;margin-bottom:22px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.hero h1{font-size:clamp(2.1rem,5.6vw,3.7rem);line-height:1.08;letter-spacing:-.03em;font-weight:850;max-width:820px;margin:0 auto 20px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--violet2),#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:clamp(1rem,2vw,1.18rem);max-width:640px;margin:0 auto 32px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-cta .btn{padding:14px 28px;font-size:1rem;border-radius:13px}
+.hero-note{margin-top:16px;font-size:.85rem;color:var(--dim)}
+section{padding:64px 0}
+.sec-tag{text-align:center;color:var(--violet2);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.sec-title{text-align:center;font-size:clamp(1.6rem,3.6vw,2.3rem);letter-spacing:-.02em;font-weight:800;margin-bottom:12px}
+.sec-sub{text-align:center;color:var(--muted);max-width:600px;margin:0 auto 40px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.93rem}
+.icon{width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);display:grid;place-items:center;font-size:1.25rem;margin-bottom:16px}
+.step-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--violet-d));color:#fff;font-weight:800;display:grid;place-items:center;font-size:.9rem;margin-bottom:14px}
+.tool{background:linear-gradient(180deg,#191530,var(--card));border:1px solid rgba(139,92,246,.35);border-radius:22px;padding:30px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.tool-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.tool-head h2{font-size:1.45rem;letter-spacing:-.02em}
+.tool-head p{color:var(--muted);font-size:.92rem}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:.06em}
+.badge-demo{background:rgba(251,191,36,.14);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+.badge-live{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+.badge-revoked{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.4)}
+.badge-expired{background:rgba(167,159,196,.12);color:var(--muted);border:1px solid var(--line)}
+label{display:block;font-size:.84rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field{margin-bottom:16px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=datetime-local],select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:var(--text);font-size:.95rem;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+.err{color:var(--red);font-size:.83rem;margin-top:5px;display:none}
+.err.show{display:block}
+.code-box{background:#0d0b16;border:1px dashed rgba(139,92,246,.55);border-radius:13px;padding:16px;display:none;margin-top:16px}
+.code-box.show{display:block}
+.code-box .lbl{font-size:.75rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.code-val{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.25rem;font-weight:700;color:var(--violet2);letter-spacing:.04em;word-break:break-all;margin:4px 0 10px}
+.verdict{display:none;border-radius:14px;padding:20px;margin-top:16px;text-align:center}
+.verdict.show{display:block}
+.verdict.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5)}
+.verdict.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.5)}
+.verdict .big{font-size:1.6rem;font-weight:850;letter-spacing:.02em}
+.verdict.ok .big{color:var(--green)}.verdict.no .big{color:var(--red)}
+.verdict p{color:var(--muted);font-size:.92rem;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;color:var(--dim);font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid rgba(43,37,69,.6);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty .big-ic{font-size:2.2rem;margin-bottom:10px;opacity:.7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat .n{font-size:1.7rem;font-weight:850;letter-spacing:-.02em}
+.stat .l{color:var(--dim);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+.price-card{position:relative}
+.price-card.featured{border-color:var(--violet);box-shadow:0 16px 50px rgba(139,92,246,.25)}
+.price{font-size:2.2rem;font-weight:850;margin:10px 0 2px}
+.price small{font-size:.9rem;color:var(--dim);font-weight:500}
+.feat{list-style:none;margin:18px 0 22px}
+.feat li{padding:6px 0;color:var(--muted);font-size:.93rem}
+.feat li::before{content:"✓ ";color:var(--violet2);font-weight:800}
+.faq-item{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);overflow:hidden}
+.faq-q{width:100%;text-align:left;background:none;border:none;color:var(--text);padding:18px 20px;font-size:.98rem;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.faq-a{display:none;padding:0 20px 18px;color:var(--muted);font-size:.93rem}
+.faq-item.open .faq-a{display:block}
+.faq-item .chev{color:var(--violet2);transition:.2s}
+.faq-item.open .chev{transform:rotate(180deg)}
+.view{display:none}.view.active{display:block}
+.auth-box{max-width:440px;margin:0 auto}
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:22px}
+.tabs button{flex:1;background:none;border:none;color:var(--muted);padding:10px;border-radius:9px;font-weight:600;font-size:.93rem}
+.tabs button.on{background:linear-gradient(135deg,var(--violet),var(--violet-d));color:#fff}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--violet);color:var(--text);padding:13px 22px;border-radius:13px;font-size:.92rem;font-weight:600;z-index:99;transition:.3s;box-shadow:0 16px 44px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-size:.88rem;position:relative;z-index:1}
+.foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(43,37,69,.6)}
+.switch-row:last-child{border-bottom:none}
+.switch{width:48px;height:27px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;transition:.2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch.on{background:var(--violet-d);border-color:var(--violet)}
+.switch.on::after{left:24px;background:#fff}
+.mt{margin-top:22px}.mb{margin-bottom:22px}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:820px){.grid3,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links{display:none}.tool{padding:20px}section{padding:44px 0}.hero{padding:52px 0 40px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav><div class="wrap nav-in">
+  <a class="logo" href="#" onclick="showView('home');return false"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links">
+    <a href="#problem" onclick="showView('home')">Problem</a>
+    <a href="#how" onclick="showView('home')">How it works</a>
+    <a href="#tool" onclick="showView('home')">Live tool</a>
+    <a href="#pricing" onclick="showView('home')">Pricing</a>
+    <a href="#faq" onclick="showView('home')">FAQ</a>
+  </div>
+  <div class="nav-cta" id="navCta"></div>
+</div></nav>
+
+<main>
+<!-- ============ HOME VIEW ============ -->
+<div class="view active" id="view-home">
+  <header class="hero"><div class="wrap">
+    <div class="pill"><span class="dot"></span> Live demo — try the real tool below, no signup needed</div>
+    <h1>Your AI agent can spend money. <em>Who checks it's allowed?</em></h1>
+    <p>MandateCheck gives every agent a scoped, expiring mandate — a signed permission slip. Before any action runs, one check answers: <strong style="color:var(--text)">ALLOWED</strong> or <strong style="color:var(--text)">BLOCKED</strong>, with the reason logged.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#tool">Create a mandate →</a>
+      <a class="btn" href="#how">How it works</a>
+    </div>
+    <div class="hero-note">Free demo runs 100% in your browser · No card · No server account</div>
+  </div></header>
+
+  <section id="problem" style="padding-top:20px"><div class="wrap">
+    <div class="sec-tag">The problem</div>
+    <h2 class="sec-title">Agents act fast. Permissions don't keep up.</h2>
+    <p class="sec-sub">You gave an agent your API key "just for refunds under ₹500". Nothing actually enforces that sentence.</p>
+    <div class="grid3">
+      <div class="card"><div class="icon">🔑</div><h3>Keys are all-or-nothing</h3><p>An API key either works or it doesn't. There's no "only refunds, only up to ₹500, only until Friday" built into most tools.</p></div>
+      <div class="card"><div class="icon">🙈</div><h3>No proof of permission</h3><p>When an agent does something costly, you can't show what it was authorized to do — the instruction lived in a chat prompt.</p></div>
+      <div class="card"><div class="icon">🐌</div><h3>Revoking is too slow</h3><p>Killing a runaway agent means rotating keys and breaking everything else that shared them. One mandate = one switch.</p></div>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <div class="sec-tag">How it works</div>
+    <h2 class="sec-title">Three steps. One verdict per action.</h2>
+    <p class="sec-sub">A mandate is a small, explicit permission: who, what, how much, until when.</p>
+    <div class="grid3">
+      <div class="card"><div class="step-num">1</div><h3>Create a mandate</h3><p>Name the agent, pick the one action it's allowed, set a maximum amount and an expiry. You get a mandate code like <span class="mono">MND-XXXXXX</span>.</p></div>
+      <div class="card"><div class="step-num">2</div><h3>Verify before acting</h3><p>Before the agent acts, check the code + amount. MandateCheck returns ALLOWED or BLOCKED with the exact reason — over limit, expired, revoked, wrong action.</p></div>
+      <div class="card"><div class="step-num">3</div><h3>Audit &amp; revoke</h3><p>Every check lands in an audit log. Something looks off? Revoke the mandate in one click — the next check is BLOCKED instantly.</p></div>
+    </div>
+  </div></section>
+
+  <section id="tool"><div class="wrap">
+    <div class="sec-tag">Live core tool</div>
+    <h2 class="sec-title">Try it right now</h2>
+    <p class="sec-sub">This is the real flow, running locally in your browser. Data stays on this device (localStorage).</p>
+    <div class="tool">
+      <div class="tool-head">
+        <div><h2>🛡️ Mandate console</h2><p>Create mandates, run verification checks, inspect the audit log.</p></div>
+        <span class="badge badge-demo">DEMO — LOCAL ONLY</span>
+      </div>
+
+      <div class="grid2">
+        <!-- Create -->
+        <div class="card" style="background:var(--bg2)">
+          <h3 class="mb">1 · Create mandate</h3>
+          <form id="createForm" novalidate>
+            <div class="field"><label for="fAgent">Agent name</label>
+              <input type="text" id="fAgent" placeholder="e.g. RefundBot" maxlength="40" autocomplete="off">
+              <div class="err" id="eAgent">Agent name is required (2–40 characters).</div></div>
+            <div class="field"><label for="fAction">Allowed action</label>
+              <select id="fAction">
+                <option value="refund">Issue refund</option>
+                <option value="payment">Make payment</option>
+                <option value="purchase">Purchase / order</option>
+                <option value="discount">Give discount</option>
+                <option value="email">Send email campaign</option>
+                <option value="data_export">Export data</option>
+              </select></div>
+            <div class="field"><label for="fAmount">Max amount per action (₹)</label>
+              <input type="number" id="fAmount" placeholder="e.g. 500" min="1" step="any">
+              <div class="err" id="eAmount">Enter a max amount greater than 0.</div></div>
+            <div class="field"><label for="fExpiry">Expires at</label>
+              <input type="datetime-local" id="fExpiry">
+              <div class="err" id="eExpiry">Pick an expiry in the future.</div></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Generate mandate code</button>
+          </form>
+          <div class="code-box" id="codeBox">
+            <div class="lbl">Mandate code — give this to your agent</div>
+            <div class="code-val" id="codeVal"></div>
+            <div class="flex">
+              <button class="btn btn-sm" onclick="copyCode()">📋 Copy code</button>
+              <button class="btn btn-sm" onclick="fillVerify()">Test it in verifier →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verify -->
+        <div class="card" style="background:var(--bg2)">
+          <h3 class="mb">2 · Verify simulator</h3>
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Simulate an agent asking: <em>"Can I do this?"</em> The check runs against your mandates above.</p>
+          <form id="verifyForm" novalidate>
+            <div class="field"><label for="vCode">Mandate code</label>
+              <input type="text" id="vCode" placeholder="MND-XXXXXX" autocomplete="off" style="text-transform:uppercase">
+              <div class="err" id="eCode">Enter a mandate code.</div></div>
+            <div class="field"><label for="vAction">Action the agent wants to do</label>
+              <select id="vAction">
+                <option value="refund">Issue refund</option>
+                <option value="payment">Make payment</option>
+                <option value="purchase">Purchase / order</option>
+                <option value="discount">Give discount</option>
+                <option value="email">Send email campaign</option>
+                <option value="data_export">Export data</option>
+              </select></div>
+            <div class="field"><label for="vAmount">Amount (₹)</label>
+              <input type="number" id="vAmount" placeholder="e.g. 350" min="0" step="any">
+              <div class="err" id="eVAmount">Enter an amount of 0 or more.</div></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Run verification check</button>
+          </form>
+          <div class="verdict" id="verdict"><div class="big" id="verdictBig"></div><p id="verdictWhy"></p></div>
+        </div>
+      </div>
+
+      <!-- Mandates -->
+      <h3 class="mt mb">Your mandates <span class="badge badge-demo">DEMO DATA</span></h3>
+      <div id="mandateArea"></div>
+
+      <!-- Audit -->
+      <h3 class="mt mb">Audit log <span class="badge badge-demo">DEMO DATA</span></h3>
+      <div id="auditArea"></div>
+      <div class="flex mt">
+        <button class="btn btn-sm" onclick="loadDemo()">↺ Load sample DEMO data</button>
+        <button class="btn btn-sm btn-danger" onclick="clearAll()">Clear all local data</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="pricing"><div class="wrap">
+    <div class="sec-tag">Pricing</div>
+    <h2 class="sec-title">Simple plans, honest limits</h2>
+    <p class="sec-sub">Demo is free forever in your browser. Paid plans below are the planned hosted tiers — not purchasable yet.</p>
+    <div class="grid3">
+      <div class="card price-card"><h3>Demo</h3><div class="price">₹0<small> / forever</small></div><p>For trying the flow</p>
+        <ul class="feat"><li>Unlimited local mandates</li><li>Verify simulator</li><li>Local audit log</li><li>Runs 100% in browser</li></ul>
+        <a class="btn" href="#tool" style="width:100%">Use the demo</a></div>
+      <div class="card price-card featured"><span class="badge badge-live">MOST POPULAR · PLANNED</span><h3 style="margin-top:10px">Team</h3><div class="price">₹999<small> / month</small></div><p>For small agent fleets</p>
+        <ul class="feat"><li>Hosted verification API</li><li>Up to 50 active mandates</li><li>Shared audit log, 90 days</li><li>Instant revoke + webhooks</li></ul>
+        <button class="btn btn-primary" style="width:100%" onclick="toast('Team plan is planned, not live yet — the free demo above is fully working.')">Join waitlist (demo)</button></div>
+      <div class="card price-card"><h3>Scale</h3><div class="price">Custom</div><p>For platforms &amp; marketplaces</p>
+        <ul class="feat"><li>Unlimited mandates</li><li>Per-agent spend policies</li><li>SSO + role-based access</li><li>Priority support</li></ul>
+        <button class="btn" style="width:100%" onclick="toast('Scale plan is planned, not live yet — start with the free demo.')">Talk to us (demo)</button></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap" style="max-width:780px">
+    <div class="sec-tag">FAQ</div>
+    <h2 class="sec-title">Questions, straight answers</h2>
+    <div style="height:26px"></div>
+    <div id="faqList"></div>
+  </div></section>
+</div>
+
+<!-- ============ AUTH VIEW ============ -->
+<div class="view" id="view-auth"><section><div class="wrap">
+  <div class="auth-box card">
+    <h2 style="text-align:center;margin-bottom:6px" id="authTitle">Create your account</h2>
+    <p style="text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:20px">Demo account browser me save hota hai (localStorage) — koi server, koi email verification nahi. Real product me ye hosted hoga.</p>
+    <div class="tabs">
+      <button id="tabSignup" class="on" onclick="authTab('signup')">Sign up</button>
+      <button id="tabLogin" onclick="authTab('login')">Log in</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field" id="nameField"><label for="aName">Your name</label>
+        <input type="text" id="aName" placeholder="e.g. Aarav" maxlength="40" autocomplete="name">
+        <div class="err" id="eName">Name is required.</div></div>
+      <div class="field"><label for="aEmail">Email</label>
+        <input type="email" id="aEmail" placeholder="you@example.com" autocomplete="email">
+        <div class="err" id="eEmail">Enter a valid email address.</div></div>
+      <div class="field"><label for="aPass">Password</label>
+        <input type="password" id="aPass" placeholder="Minimum 6 characters" autocomplete="current-password">
+        <div class="err" id="ePass">Password must be at least 6 characters.</div></div>
+      <div class="err" id="eAuth" style="margin-bottom:12px"></div>
+      <button class="btn btn-primary" type="submit" style="width:100%" id="authBtn">Create demo account</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:.88rem"><a href="#" onclick="showView('home');return false">← Back to home</a></p>
+  </div>
+</div></section></div>
+
+<!-- ============ DASHBOARD VIEW ============ -->
+<div class="view" id="view-dashboard"><section><div class="wrap">
+  <div class="tool-head">
+    <div><h2 id="dashHello">Dashboard</h2><p>Your mandates, checks and account — all stored locally in this browser.</p></div>
+    <span class="badge badge-demo">DEMO ACCOUNT</span>
+  </div>
+  <div class="stats" id="dashStats"></div>
+  <div class="grid2">
+    <div class="card"><h3 class="mb">Recent verification checks</h3><div id="dashRecent"></div></div>
+    <div class="card"><h3 class="mb">Quick actions</h3>
+      <div class="flex" style="flex-direction:column;align-items:stretch">
+        <button class="btn btn-primary" onclick="showView('home');setTimeout(()=>document.getElementById('tool').scrollIntoView({behavior:'smooth'}),50)">＋ Create / verify mandate</button>
+        <button class="btn" onclick="showView('settings')">⚙️ Account settings</button>
+        <button class="btn" onclick="exportAudit()">⬇ Export audit log (JSON)</button>
+        <button class="btn btn-danger" onclick="logout()">Log out</button>
+      </div>
+    </div>
+  </div>
+</div></section></div>
+
+<!-- ============ SETTINGS VIEW ============ -->
+<div class="view" id="view-settings"><section><div class="wrap" style="max-width:680px">
+  <h2 style="font-size:1.6rem;margin-bottom:6px">Settings</h2>
+  <p style="color:var(--muted);margin-bottom:26px">Demo preferences — saved in this browser only.</p>
+  <div class="card mb">
+    <h3 class="mb">Profile</h3>
+    <div class="field"><label for="sName">Display name</label><input type="text" id="sName" maxlength="40"></div>
+    <div class="field"><label>Email (demo account)</label><input type="email" id="sEmail" disabled></div>
+    <button class="btn btn-primary" onclick="saveProfile()">Save profile</button>
+  </div>
+  <div class="card mb">
+    <h3 class="mb">Preferences</h3>
+    <div class="switch-row"><div><strong>Block alerts</strong><div style="color:var(--muted);font-size:.88rem">Toast whenever a check is BLOCKED</div></div>
+      <button class="switch" id="swAlerts" onclick="toggleSetting('alerts')" aria-label="Toggle block alerts"></button></div>
+    <div class="switch-row"><div><strong>Confirm before revoke</strong><div style="color:var(--muted);font-size:.88rem">Ask before revoking a mandate</div></div>
+      <button class="switch" id="swConfirm" onclick="toggleSetting('confirmRevoke')" aria-label="Toggle revoke confirmation"></button></div>
+    <div class="switch-row"><div><strong>Auto-load DEMO data</strong><div style="color:var(--muted);font-size:.88rem">Seed sample mandates when the list is empty</div></div>
+      <button class="switch" id="swDemo" onclick="toggleSetting('autoDemo')" aria-label="Toggle auto demo data"></button></div>
+  </div>
+  <div class="card">
+    <h3 class="mb">Danger zone</h3>
+    <p style="color:var(--muted);font-size:.92rem;margin-bottom:16px">Deletes your demo account, mandates and audit log from this browser. This cannot be undone.</p>
+    <div class="flex">
+      <button class="btn btn-danger" onclick="deleteAccount()">Delete demo account &amp; data</button>
+      <button class="btn" onclick="showView('dashboard')">← Back to dashboard</button>
+    </div>
+  </div>
+</div></section></div>
+</main>
+
+<footer><div class="wrap foot-in">
+  <div><strong style="color:var(--text)">MandateCheck</strong> — permission checks for AI agents.<br>Demo build: everything runs locally in your browser. No data leaves this device.</div>
+  <div><a href="#tool" onclick="showView('home')">Live tool</a> · <a href="#pricing" onclick="showView('home')">Pricing</a> · <a href="#faq" onclick="showView('home')">FAQ</a></div>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- storage helpers ---------- */
+var LS = { user:"mc_user", session:"mc_session", mandates:"mc_mandates", audit:"mc_audit", settings:"mc_settings" };
+function load(key, fallback){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ toast("Storage full or blocked — data could not be saved."); } }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtMoney(n){ return "₹" + Number(n).toLocaleString("en-IN",{maximumFractionDigits:2}); }
+function fmtDate(ts){ var d=new Date(ts); return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) + ", " + d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}); }
+var ACTIONS = { refund:"Issue refund", payment:"Make payment", purchase:"Purchase / order", discount:"Give discount", email:"Send email campaign", data_export:"Export data" };
+
+var toastTimer = null;
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},3400); }
+
+/* ---------- state ---------- */
+var mandates = load(LS.mandates, []);
+var audit = load(LS.audit, []);
+var settings = load(LS.settings, { alerts:true, confirmRevoke:true, autoDemo:true });
+var lastCode = "";
+
+function persist(){ save(LS.mandates, mandates); save(LS.audit, audit); }
+
+/* ---------- views ---------- */
+function showView(name){
+  ["home","auth","dashboard","settings"].forEach(function(v){
+    document.getElementById("view-"+v).classList.toggle("active", v===name);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(name==="dashboard") renderDashboard();
+  if(name==="settings") renderSettings();
+  renderNav();
+}
+function currentUser(){ return load(LS.session, null) ? load(LS.user, null) : null; }
+function renderNav(){
+  var u = currentUser(), el = document.getElementById("navCta");
+  if(u){
+    el.innerHTML = '<button class="btn btn-sm btn-ghost" onclick="showView(\'dashboard\')">Dashboard</button>' +
+      '<button class="btn btn-sm" onclick="showView(\'settings\')">⚙️ ' + esc(u.name.split(" ")[0]) + '</button>' +
+      '<button class="btn btn-sm btn-danger" onclick="logout()">Log out</button>';
+  } else {
+    el.innerHTML = '<button class="btn btn-sm btn-ghost" onclick="openAuth(\'login\')">Log in</button>' +
+      '<button class="btn btn-sm btn-primary" onclick="openAuth(\'signup\')">Sign up free</button>';
+  }
+}
+
+/* ---------- auth ---------- */
+var authMode = "signup";
+function openAuth(mode){ authTab(mode); showView("auth"); }
+function authTab(mode){
+  authMode = mode;
+  document.getElementById("tabSignup").classList.toggle("on", mode==="signup");
+  document.getElementById("tabLogin").classList.toggle("on", mode==="login");
+  document.getElementById("nameField").style.display = mode==="signup" ? "block" : "none";
+  document.getElementById("authTitle").textContent = mode==="signup" ? "Create your account" : "Welcome back";
+  document.getElementById("authBtn").textContent = mode==="signup" ? "Create demo account" : "Log in";
+  document.getElementById("eAuth").classList.remove("show");
+}
+function fieldErr(id, show){ document.getElementById(id).classList.toggle("show", !!show); return !show; }
+document.getElementById("authForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var name = document.getElementById("aName").value.trim();
+  var email = document.getElementById("aEmail").value.trim().toLowerCase();
+  var pass = document.getElementById("aPass").value;
+  var ok = true;
+  if(authMode==="signup") ok = fieldErr("eName", name.length < 1) && ok;
+  ok = fieldErr("eEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
+  ok = fieldErr("ePass", pass.length < 6) && ok;
+  if(!ok) return;
+  var existing = load(LS.user, null), eAuth = document.getElementById("eAuth");
+  if(authMode==="signup"){
+    if(existing && existing.email === email){ eAuth.textContent = "An account with this email already exists in this browser — log in instead."; eAuth.classList.add("show"); return; }
+    save(LS.user, { name:name, email:email, passHash:btoa(pass), createdAt:Date.now() });
+    save(LS.session, true);
+    toast("Demo account created — saved in this browser only. Welcome, " + name.split(" ")[0] + "!");
+    showView("dashboard");
+  } else {
+    if(!existing){ eAuth.textContent = "No demo account found in this browser yet — sign up first."; eAuth.classList.add("show"); return; }
+    if(existing.email !== email || existing.passHash !== btoa(pass)){ eAuth.textContent = "Email or password doesn't match the demo account in this browser."; eAuth.classList.add("show"); return; }
+    save(LS.session, true);
+    toast("Welcome back, " + existing.name.split(" ")[0] + "!");
+    showView("dashboard");
+  }
+});
+function logout(){ localStorage.removeItem(LS.session); toast("Logged out. Your mandates stay saved in this browser."); showView("home"); }
+function deleteAccount(){
+  if(!confirm("Delete your demo account, all mandates and the audit log from this browser?")) return;
+  Object.keys(LS).forEach(function(k){ localStorage.removeItem(LS[k]); });
+  mandates = []; audit = []; settings = { alerts:true, confirmRevoke:true, autoDemo:true };
+  renderAll(); toast("Demo account and all local data deleted."); showView("home");
+}
+
+/* ---------- mandates ---------- */
+function genCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  for(var i=0;i<6;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  var code = "MND-" + s;
+  return mandates.some(function(m){ return m.code===code; }) ? genCode() : code;
+}
+function mandateStatus(m){
+  if(m.revoked) return "revoked";
+  if(Date.now() > m.expiry) return "expired";
+  return "active";
+}
+document.getElementById("createForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var agent = document.getElementById("fAgent").value.trim();
+  var action = document.getElementById("fAction").value;
+  var amount = parseFloat(document.getElementById("fAmount").value);
+  var expiryVal = document.getElementById("fExpiry").value;
+  var expiry = expiryVal ? new Date(expiryVal).getTime() : NaN;
+  var ok = true;
+  ok = fieldErr("eAgent", agent.length < 2 || agent.length > 40) && ok;
+  ok = fieldErr("eAmount", !(amount > 0)) && ok;
+  ok = fieldErr("eExpiry", !(expiry > Date.now())) && ok;
+  if(!ok){ toast("Please fix the highlighted fields."); return; }
+  var m = { code:genCode(), agent:agent, action:action, maxAmount:amount, expiry:expiry, createdAt:Date.now(), revoked:false, demo:false };
+  mandates.unshift(m); persist(); lastCode = m.code;
+  document.getElementById("codeVal").textContent = m.code;
+  document.getElementById("codeBox").classList.add("show");
+  renderMandates(); renderStatsIfVisible();
+  toast("Mandate created for " + agent + ": " + m.code);
+});
+function copyCode(){
+  var code = document.getElementById("codeVal").textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){ toast("Copied " + code); }, function(){ toast("Copy failed — code is " + code); });
+  } else { toast("Code: " + code); }
+}
+function fillVerify(){
+  if(!lastCode) return;
+  var m = mandates.find(function(x){ return x.code===lastCode; });
+  document.getElementById("vCode").value = lastCode;
+  if(m){ document.getElementById("vAction").value = m.action; document.getElementById("vAmount").value = Math.max(1, Math.floor(m.maxAmount/2)); }
+  document.getElementById("vAmount").focus();
+  toast("Verifier filled with " + lastCode + " — hit Run verification check.");
+}
+function revokeMandate(code){
+  var m = mandates.find(function(x){ return x.code===code; });
+  if(!m || m.revoked) return;
+  if(settings.confirmRevoke && !confirm("Revoke mandate " + code + " for " + m.agent + "? The next verification will be BLOCKED.")) return;
+  m.revoked = true; persist(); renderMandates(); renderStatsIfVisible();
+  toast("Mandate " + code + " revoked. Future checks will be BLOCKED.");
+}
+function renderMandates(){
+  var el = document.getElementById("mandateArea");
+  if(!mandates.length){
+    el.innerHTML = '<div class="tbl-wrap"><div class="empty"><div class="big-ic">🛡️</div><strong>No mandates yet</strong><p>Create your first mandate above — it takes 20 seconds.</p></div></div>';
+    return;
+  }
+  var rows = mandates.map(function(m){
+    var st = mandateStatus(m);
+    var badge = st==="active" ? '<span class="badge badge-live">ACTIVE</span>' : st==="revoked" ? '<span class="badge badge-revoked">REVOKED</span>' : '<span class="badge badge-expired">EXPIRED</span>';
+    var demo = m.demo ? ' <span class="badge badge-demo">DEMO</span>' : "";
+    var btn = st==="active" ? '<button class="btn btn-sm btn-danger" onclick="revokeMandate(\'' + m.code + '\')">Revoke</button>' : '<span style="color:var(--dim)">—</span>';
+    return "<tr><td class='mono'><strong>" + esc(m.code) + "</strong>" + demo + "</td><td>" + esc(m.agent) + "</td><td>" + esc(ACTIONS[m.action]||m.action) +
+      "</td><td>" + fmtMoney(m.maxAmount) + "</td><td>" + fmtDate(m.expiry) + "</td><td>" + badge + "</td><td>" + btn + "</td></tr>";
+  }).join("");
+  el.innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Agent</th><th>Allowed action</th><th>Max amount</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+}
+
+/* ---------- verify ---------- */
+document.getElementById("verifyForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var code = document.getElementById("vCode").value.trim().toUpperCase();
+  var action = document.getElementById("vAction").value;
+  var amount = parseFloat(document.getElementById("vAmount").value);
+  var ok = true;
+  ok = fieldErr("eCode", code.length < 4) && ok;
+  ok = fieldErr("eVAmount", !(amount >= 0)) && ok;
+  if(!ok){ toast("Please fix the highlighted fields."); return; }
+  var m = mandates.find(function(x){ return x.code===code; });
+  var allowed = false, reason = "";
+  if(!m){ reason = "Mandate code " + code + " not found. Unknown codes are always blocked."; }
+  else if(m.revoked){ reason = "Mandate " + code + " was revoked by the owner. " + m.agent + " can no longer act under it."; }
+  else if(Date.now() > m.expiry){ reason = "Mandate " + code + " expired on " + fmtDate(m.expiry) + ". Create a fresh mandate to continue."; }
+  else if(m.action !== action){ reason = m.agent + " is only allowed to \"" + (ACTIONS[m.action]||m.action) + "\", not \"" + (ACTIONS[action]||action) + "\"."; }
+  else if(amount > m.maxAmount){ reason = fmtMoney(amount) + " exceeds the mandate limit of " + fmtMoney(m.maxAmount) + " per action."; }
+  else { allowed = true; reason = m.agent + " may " + (ACTIONS[action]||action).toLowerCase() + " up to " + fmtMoney(m.maxAmount) + " until " + fmtDate(m.expiry) + ". This " + fmtMoney(amount) + " action is within scope."; }
+  audit.unshift({ ts:Date.now(), code:code, agent:m?m.agent:"—", action:action, amount:amount, verdict:allowed?"ALLOWED":"BLOCKED", reason:reason });
+  if(audit.length > 200) audit = audit.slice(0,200);
+  persist(); renderAudit(); renderStatsIfVisible();
+  var v = document.getElementById("verdict");
+  v.className = "verdict show " + (allowed ? "ok" : "no");
+  document.getElementById("verdictBig").textContent = allowed ? "✅ ALLOWED" : "⛔ BLOCKED";
+  document.getElementById("verdictWhy").textContent = reason;
+  if(!allowed && settings.alerts) toast("⛔ BLOCKED: " + reason);
+});
+function renderAudit(){
+  var el = document.getElementById("auditArea");
+  if(!audit.length){
+    el.innerHTML = '<div class="tbl-wrap"><div class="empty"><div class="big-ic">🧾</div><strong>No verification checks yet</strong><p>Run the verifier above — every check will be logged here.</p></div></div>';
+    return;
+  }
+  var rows = audit.slice(0,25).map(function(a){
+    var badge = a.verdict==="ALLOWED" ? '<span class="badge badge-live">ALLOWED</span>' : '<span class="badge badge-revoked">BLOCKED</span>';
+    return "<tr><td>" + fmtDate(a.ts) + "</td><td class='mono'>" + esc(a.code) + "</td><td>" + esc(a.agent) + "</td><td>" + esc(ACTIONS[a.action]||a.action) +
+      "</td><td>" + fmtMoney(a.amount) + "</td><td>" + badge + "</td><td style='color:var(--muted);max-width:320px'>" + esc(a.reason) + "</td></tr>";
+  }).join("");
+  el.innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Code</th><th>Agent</th><th>Action</th><th>Amount</th><th>Verdict</th><th>Reason</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+    (audit.length > 25 ? '<p style="color:var(--dim);font-size:.85rem;margin-top:8px">Showing latest 25 of ' + audit.length + ' checks. Export full log from the dashboard.</p>' : "");
+}
+
+/* ---------- demo data / clear ---------- */
+function loadDemo(){
+  var now = Date.now(), day = 86400000;
+  mandates = [
+    { code:"MND-DEMO01", agent:"RefundBot (DEMO)", action:"refund", maxAmount:500, expiry:now+7*day, createdAt:now-day, revoked:false, demo:true },
+    { code:"MND-DEMO02", agent:"AdBuyer (DEMO)", action:"purchase", maxAmount:2000, expiry:now+2*day, createdAt:now-2*day, revoked:false, demo:true },
+    { code:"MND-DEMO03", agent:"OldMailer (DEMO)", action:"email", maxAmount:0, expiry:now-day, createdAt:now-9*day, revoked:false, demo:true }
+  ];
+  audit = [
+    { ts:now-3600000, code:"MND-DEMO01", agent:"RefundBot (DEMO)", action:"refund", amount:350, verdict:"ALLOWED", reason:"Within the ₹500 limit and mandate is active. (DEMO)" },
+    { ts:now-7200000, code:"MND-DEMO01", agent:"RefundBot (DEMO)", action:"refund", amount:900, verdict:"BLOCKED", reason:"₹900 exceeds the mandate limit of ₹500 per action. (DEMO)" }
+  ];
+  persist(); renderMandates(); renderAudit(); renderStatsIfVisible();
+  document.getElementById("vCode").value = "MND-DEMO01";
+  document.getElementById("vAction").value = "refund";
+  document.getElementById("vAmount").value = 900;
+  toast("DEMO data loaded — try verifying MND-DEMO01 for ₹900 (should BLOCK), then ₹350 (should ALLOW).");
+}
+function clearAll(){
+  if(!confirm("Clear all mandates and audit log from this browser?")) return;
+  mandates = []; audit = []; persist(); renderMandates(); renderAudit(); renderStatsIfVisible();
+  document.getElementById("verdict").className = "verdict";
+  document.getElementById("codeBox").classList.remove("show");
+  toast("All local mandate data cleared.");
+}
+
+/* ---------- dashboard ---------- */
+function renderStatsIfVisible(){ if(document.getElementById("view-dashboard").classList.contains("active")) renderDashboard(); }
+function renderDashboard(){
+  var u = currentUser();
+  if(!u){ openAuth("login"); return; }
+  document.getElementById("dashHello").textContent = "Namaste, " + u.name.split(" ")[0] + " 👋";
+  var active = mandates.filter(function(m){ return mandateStatus(m)==="active"; }).length;
+  var allowed = audit.filter(function(a){ return a.verdict==="ALLOWED"; }).length;
+  var blocked = audit.filter(function(a){ return a.verdict==="BLOCKED"; }).length;
+  document.getElementById("dashStats").innerHTML =
+    stat(active, "Active mandates") + stat(mandates.length, "Total mandates") +
+    stat(allowed, "Checks allowed") + stat(blocked, "Checks blocked");
+  var el = document.getElementById("dashRecent");
+  if(!audit.length){
+    el.innerHTML = '<div class="empty"><div class="big-ic">🧾</div><strong>No checks yet</strong><p>Create a mandate and run a verification to see activity here.</p></div>';
+  } else {
+    el.innerHTML = audit.slice(0,6).map(function(a){
+      var badge = a.verdict==="ALLOWED" ? '<span class="badge badge-live">ALLOWED</span>' : '<span class="badge badge-revoked">BLOCKED</span>';
+      return '<div class="switch-row"><div><span class="mono">' + esc(a.code) + '</span> · ' + esc(ACTIONS[a.action]||a.action) + ' ' + fmtMoney(a.amount) +
+        '<div style="color:var(--dim);font-size:.82rem">' + fmtDate(a.ts) + '</div></div>' + badge + '</div>';
+    }).join("");
+  }
+}
+function stat(n, l){ return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+function exportAudit(){
+  if(!audit.length){ toast("Audit log is empty — run a verification check first."); return; }
+  var blob = new Blob([JSON.stringify({ exportedAt:new Date().toISOString(), source:"MandateCheck DEMO (local browser data)", audit:audit }, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "mandatecheck-audit-log.json"; a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Audit log exported (" + audit.length + " checks).");
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  var u = currentUser();
+  if(!u){ openAuth("login"); return; }
+  document.getElementById("sName").value = u.name;
+  document.getElementById("sEmail").value = u.email;
+  document.getElementById("swAlerts").classList.toggle("on", !!settings.alerts);
+  document.getElementById("swConfirm").classList.toggle("on", !!settings.confirmRevoke);
+  document.getElementById("swDemo").classList.toggle("on", !!settings.autoDemo);
+}
+function toggleSetting(key){
+  settings[key] = !settings[key];
+  save(LS.settings, settings); renderSettings();
+  toast("Setting saved in this browser.");
+}
+function saveProfile(){
+  var u = currentUser(); if(!u) return;
+  var name = document.getElementById("sName").value.trim();
+  if(name.length < 1){ toast("Display name cannot be empty."); return; }
+  u.name = name; save(LS.user, u); renderNav();
+  toast("Profile saved.");
+}
+
+/* ---------- FAQ ---------- */
+var FAQS = [
+  ["What exactly is a mandate?", "A mandate is an explicit, scoped permission: one agent, one allowed action, a maximum amount per action, and an expiry time. The mandate code (MND-XXXXXX) is what the agent presents before acting."],
+  ["How does verification work?", "Before acting, the agent's action is checked against the mandate: does the code exist, is it revoked or expired, does the action match, is the amount within the limit? Any failure returns BLOCKED with the exact reason. Every check is written to the audit log."],
+  ["Is this demo real or fake?", "The flow is real and fully working — create, verify, revoke, audit — but it runs 100% in your browser using localStorage. There is no server and no data leaves your device. Sample records are clearly labeled DEMO."],
+  ["Where is my account stored?", "Demo account browser me save hota hai (localStorage) — name, email and a locally-encoded password stay on this device only. Clearing browser data removes it. A hosted version would use proper server accounts."],
+  ["What happens when I revoke a mandate?", "Revocation is instant: the very next verification with that code returns BLOCKED with the reason 'revoked by the owner', and the attempt is logged. Other mandates are unaffected."],
+  ["Can I use this with my real agents today?", "You can use the demo to design your permission model. For production enforcement you need the planned hosted API (Team plan) so checks happen server-side where an agent cannot bypass them."],
+  ["What does it cost?", "The browser demo is free. Planned hosted tiers: Team at ₹999/month and custom Scale pricing — neither is purchasable yet, and this page will say so plainly until they are."]
+];
+document.getElementById("faqList").innerHTML = FAQS.map(function(f, i){
+  return '<div class="faq-item" id="faq' + i + '"><button class="faq-q" onclick="toggleFaq(' + i + ')">' + esc(f[0]) + '<span class="chev">▾</span></button><div class="faq-a">' + esc(f[1]) + '</div></div>';
+}).join("");
+function toggleFaq(i){ document.getElementById("faq"+i).classList.toggle("open"); }
+
+/* ---------- init ---------- */
+function renderAll(){ renderNav(); renderMandates(); renderAudit(); }
+(function init(){
+  var exp = document.getElementById("fExpiry");
+  var d = new Date(Date.now() + 7*86400000);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  exp.value = d.toISOString().slice(0,16);
+  if(settings.autoDemo && !mandates.length && !audit.length){ loadDemo(); }
+  renderAll();
+})();
+</script>
+</body>
+</html>
