@@ -4,17 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Changelog — MandateCheck</title>
-<meta name="description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<meta name="description" content="MandateCheck changelog: live signed-token API, Cloudflare KV storage and 26 pages (v1.0, 23 Dec 2026), earlier releases, and honestly-labeled planned work.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/changelog.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="Changelog — MandateCheck">
-<meta property="og:description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<meta property="og:description" content="MandateCheck changelog: live signed-token API, Cloudflare KV storage and 26 pages (v1.0, 23 Dec 2026), earlier releases, and honestly-labeled planned work.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/changelog.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Changelog — MandateCheck">
-<meta name="twitter:description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<meta name="twitter:description" content="MandateCheck changelog: live signed-token API, Cloudflare KV storage and 26 pages (v1.0, 23 Dec 2026), earlier releases, and honestly-labeled planned work.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Lane 8 page-local: mega footer + info-page components (styles.css untouched) */
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 22px}
+@media(max-width:720px){.info-grid{grid-template-columns:1fr}}
+.info-grid .card{padding:20px}.info-grid .k{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.info-grid .v{font-weight:800;font-size:1.02rem;margin-bottom:4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:650;color:var(--muted)}
+.toc a:hover{color:var(--violet);border-color:var(--violet2)}
+.callout{background:var(--lilac);border:1px solid #ddd6fe;border-radius:18px;padding:16px 18px;margin:0 0 20px;font-size:.95rem}
+.callout.warn{background:var(--amber-bg);border-color:#fde68a;color:#92400e}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 16px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tbl td{color:var(--muted)}.tbl td strong{color:var(--ink)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.status-row:last-child{border-bottom:none}
+.status-row .name{font-weight:750}.status-row .desc{color:var(--muted);font-size:.9rem}
+.dot-live,.dot-plan,.dot-check{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.dot-live{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.dot-plan{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.dot-check{background:var(--dim);box-shadow:0 0 0 4px #eee7d8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:26px}
+.tl-item{position:relative;margin-bottom:30px}
+.tl-item::before{content:"";position:absolute;left:-35px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px var(--lilac)}
+.tl-item.plan::before{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.tl-date{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.big404{font-size:clamp(5rem,16vw,9rem);font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;background:linear-gradient(92deg,#7c3aed,#c026d3 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:620px){.link-grid{grid-template-columns:1fr}}
+.link-grid a.card{display:block;color:inherit;transition:.18s}.link-grid a.card:hover{transform:translateY(-2px);border-color:var(--violet2)}
+.faq-cat{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:26px 0 12px}
+.char-count{font-size:.8rem;color:var(--dim);text-align:right;margin-top:4px}
+</style>
 </head>
 <body>
 <div class="glow"></div>
@@ -22,6 +62,9 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html">Developers</a>
     <a href="pricing.html">Pricing</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
@@ -38,69 +81,88 @@
   <section class="page-hero"><div class="wrap" style="max-width:820px">
     <div class="sec-tag">Changelog</div>
     <h1 class="sec-title">What shipped, honestly</h1>
-    <p class="sec-sub">Every entry below is something that actually went live. Planned work is labeled planned — never dressed up as shipped.</p>
-    <div class="card prose">
-      <h2>v0.3 — Universal upgrade <span class="badge badge-demo">December 2026</span></h2>
-      <p>The site grows from a demo into a full product surface, so a visitor can evaluate MandateCheck without guessing:</p>
-      <ul>
-        <li><strong>Docs &amp; API reference</strong> — how mandates, verification and the audit log work, and the planned hosted API shape, clearly labeled as design-stage.</li>
-        <li><strong>Developers page</strong> — integration model, example checks, and what a server-side verification flow will look like.</li>
-        <li><strong>Guides</strong> — practical explainers on agent payment permissions, AI-agent fraud prevention, and how mandate tokens work.</li>
-        <li><strong>Use cases, integrations, security &amp; compare pages</strong> — where MandateCheck fits, and where it honestly does not yet.</li>
-        <li><strong>Changelog, status, sitemap &amp; 404</strong> — this page, an honest status page (no invented uptime numbers), and the plumbing search engines expect.</li>
-      </ul>
-      <h2>v0.2 — Twelve-page product site <span class="badge badge-demo">December 2026</span></h2>
-      <ul>
-        <li>Full site around the demo: about, FAQ, pricing, contact, signup, login, dashboard, settings, privacy, terms and refund pages.</li>
-        <li>Pricing stated honestly: the browser demo is free; hosted Team / Scale tiers are planned and not purchasable yet.</li>
-        <li>Legal pages written for what the product actually is today — local-only demo data, no server, no payment collected.</li>
-      </ul>
-      <h2>v0.1 — Landing page + working demo <span class="badge badge-demo">December 2026</span></h2>
-      <ul>
-        <li>First public landing page: the problem (agents can spend money — who checks they are allowed?) and the mandate model.</li>
-        <li>Working browser demo: create a scoped, expiring mandate, run a verification, get <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason.</li>
-        <li>Audit log of every check, and one-click revoke — all stored locally in your browser via localStorage. No server, no account on our side, no data leaves your device.</li>
-      </ul>
-      <h2>Planned — not shipped yet</h2>
-      <ul>
-        <li><strong>Hosted verification API</strong> — server-side checks an agent cannot bypass, with API keys. Currently at design stage; see the <a href="status.html">status page</a>.</li>
-        <li><strong>Backend accounts &amp; shared audit logs</strong> — real sign-in, team workspaces, webhooks on blocked actions.</li>
-        <li><strong>Paid Team / Scale plans</strong> — only once the hosted API is real. Until then, nothing is for sale and no card is ever asked for.</li>
-      </ul>
-      <p>Want a say in what ships next? Tell us on the <a href="contact.html">contact page</a>, or try the <a href="signup.html">free demo</a>.</p>
+    <p class="sec-sub">Every entry below actually went live. Planned work is labeled planned — never dressed up as shipped.</p>
+    <div class="card prose"><div class="tl">
+      <div class="tl-item">
+        <div class="tl-date">23 December 2026</div>
+        <h2>v1.0 — Live API, KV storage, 26 pages <span class="badge badge-live">LIVE</span></h2>
+        <ul>
+          <li><strong>Signed-token API live</strong> — <span class="mono">POST /api/mandates</span> issues an HMAC-signed mandate token; <span class="mono">POST /api/verify</span> returns a real server-side ALLOWED/BLOCKED verdict (signature, expiry, action, amount); <span class="mono">GET /api/health</span> and <span class="mono">GET /api/audit</span> round out the surface. No API key needed today.</li>
+          <li><strong>Cloudflare KV storage</strong> — mandate registry and audit records persist server-side via a Cloudflare Worker + KV, so checks leave a real trail beyond one browser.</li>
+          <li><strong>26 pages</strong> — landing, dashboard, docs, API reference, developers, guides, use cases, integrations, security, compare, pricing, about, FAQ, contact, changelog, status, legal pages and a proper 404.</li>
+          <li><strong>Honest status page</strong> — fetches <span class="mono">/api/health</span> live in your browser instead of showing invented uptime numbers.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">December 2026</div>
+        <h2>v0.3 — Universal upgrade <span class="badge badge-demo">SHIPPED</span></h2>
+        <ul>
+          <li>Docs &amp; API reference, developers page, and practical guides on agent payment permissions, AI-agent fraud prevention, and mandate tokens.</li>
+          <li>Use cases, integrations, security and compare pages — where MandateCheck fits, and where it honestly does not yet.</li>
+          <li>Changelog, status, sitemap, robots and 404 — the plumbing a real product surface needs.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">December 2026</div>
+        <h2>v0.2 — Twelve-page product site <span class="badge badge-demo">SHIPPED</span></h2>
+        <ul>
+          <li>About, FAQ, pricing, contact, signup, login, dashboard, settings, privacy, terms and refund pages around the demo.</li>
+          <li>Pricing and legal pages written for what the product actually is: free today, paid tiers planned, no payment collected.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">December 2026</div>
+        <h2>v0.1 — Landing page + working demo <span class="badge badge-demo">SHIPPED</span></h2>
+        <ul>
+          <li>First public landing page: agents can spend money — who checks they are allowed?</li>
+          <li>Working browser demo: scoped, expiring mandates, ALLOWED/BLOCKED verification with exact reasons, audit log and one-click local revoke, stored in localStorage.</li>
+        </ul>
+      </div>
+      <div class="tl-item plan">
+        <div class="tl-date">Planned — not shipped yet</div>
+        <h2>Next <span class="badge badge-demo">PLANNED</span></h2>
+        <ul>
+          <li><strong>Server accounts &amp; API keys</strong> — real sign-in, team workspaces, shared audit logs.</li>
+          <li><strong>Server-side revocation</strong> — kill an issued token before expiry (today it stays valid until it expires).</li>
+          <li><strong>Webhooks</strong> on blocked actions, and a monitored support inbox.</li>
+          <li><strong>Paid Team / Scale plans</strong> — only once the above are real. Until then, nothing is for sale and no card is ever asked for.</li>
+        </ul>
+      </div>
+    </div>
+    <p>Want a say in what ships next? Tell us on the <a href="contact.html">contact page</a>, check the <a href="status.html">status page</a>, or try the <a href="signup.html">free demo</a>.</p>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="changelog.html">Changelog</a>
-      <a href="status.html">Status</a>
+      <a href="index.html">Home</a><a href="index.html#features">Features</a><a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a><a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a><a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a><a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a><a href="guides.html">Guides</a><a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a><a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Idea stage — live API, no paying customers yet, paid plans planned.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
