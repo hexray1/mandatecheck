@@ -153,3 +153,31 @@ body.landing .sticky-cta{display:flex;position:fixed;left:14px;right:14px;bottom
 .sidebar .logo{margin-right:auto}.side-link{width:auto;padding:9px 12px}.side-user{display:none}
 }
 @media(max-width:520px){.bento{grid-template-columns:1fr}.bento .wide{grid-column:span 1}.nav-cta .btn-ghost{display:none}.auth-box{padding:26px 20px}}
+/* --- 12-page expansion: mobile menu, full footer, prose, contact --- */
+.menu-btn{display:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;width:42px;height:42px;font-size:1.1rem;align-items:center;justify-content:center;flex-shrink:0}
+.page-hero{padding-top:56px}
+.prose{text-align:left;border-radius:30px}
+.prose h2{font-size:1.22rem;letter-spacing:-.01em;margin:26px 0 8px}
+.prose h2:first-child{margin-top:0}
+.prose p{margin-bottom:12px}
+.prose ul{margin:0 0 14px 20px;color:var(--muted);font-size:.96rem}
+.prose li{margin-bottom:7px}
+.prose strong{color:var(--ink)}
+textarea{width:100%;background:var(--cream);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink);font-size:.96rem;outline:none;transition:.15s;font-family:inherit;resize:vertical}
+textarea:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.15);background:#fff}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:38px}
+.foot-brand p{margin-top:14px;max-width:320px}
+.foot-col{display:flex;flex-direction:column;gap:10px}
+.foot-col h4{color:var(--ink);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.foot-col a{color:var(--muted);font-weight:600;font-size:.93rem}
+.foot-col a:hover{color:var(--violet)}
+.foot-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px;padding-top:22px;font-size:.86rem}
+@media(max-width:860px){
+.menu-btn{display:inline-flex}
+.nav-links{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;background:rgba(255,253,248,.98);border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 50px rgba(60,40,10,.18);padding:14px;flex-direction:column;gap:4px}
+.nav-links.open{display:flex}
+.nav-links a{padding:12px 14px;border-radius:14px;font-size:1rem}
+.nav-links a:hover,.nav-links a.on{background:var(--lilac)}
+.foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){.foot-grid{grid-template-columns:1fr}.nav-cta .btn-primary{padding:8px 13px}}
