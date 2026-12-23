@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — MandateCheck</title>
+<meta name="description" content="Contact MandateCheck: feedback, hosted API questions and demo bug reports. Demo form — no server yet, messages save locally.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" class="on">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:640px">
+    <div class="sec-tag">Contact</div>
+    <h1 class="sec-title">Talk to us</h1>
+    <p class="sec-sub">Questions about mandates, the planned hosted API, or feedback on the demo — send it here.</p>
+    <div class="card" style="border-radius:30px">
+      <div class="demo-note">ℹ️ <strong>Demo form:</strong> MandateCheck has no server yet, so this form does not email anyone. Your message is saved only in this browser (localStorage) as a demo record. We are not publishing a support email until a real, monitored inbox exists — no fake addresses.</div>
+      <form id="contactForm" novalidate>
+        <div class="field"><label for="cName">Your name</label>
+          <input type="text" id="cName" placeholder="e.g. Aarav" maxlength="60" autocomplete="name">
+          <div class="err" id="eCName">Name is required.</div></div>
+        <div class="field"><label for="cEmail">Email</label>
+          <input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email">
+          <div class="err" id="eCEmail">Enter a valid email address.</div></div>
+        <div class="field"><label for="cTopic">Topic</label>
+          <select id="cTopic">
+            <option value="feedback">Product feedback</option>
+            <option value="hosted">Hosted API / Team plan</option>
+            <option value="bug">Bug in the demo</option>
+            <option value="other">Something else</option>
+          </select></div>
+        <div class="field"><label for="cMsg">Message</label>
+          <textarea id="cMsg" rows="5" maxlength="2000" placeholder="Tell us what you are building and where mandates would fit…"></textarea>
+          <div class="err" id="eCMsg">Message is required (at least 10 characters).</div></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Save message (demo)</button>
+      </form>
+      <div class="verdict ok" id="contactDone"><div class="big">✅ Saved locally</div><p>Your message is stored in this browser as a demo record. It was not emailed — there is no server yet. Thank you for the feedback.</p></div>
+    </div>
+    <p style="text-align:center;color:var(--muted);margin-top:22px;font-size:.94rem">Looking for quick answers first? See the <a href="faq.html">FAQ</a> or <a href="pricing.html">pricing</a>.</p>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
