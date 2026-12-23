@@ -3,10 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MandateCheck — Verify What Your AI Agent Is Allowed To Do</title>
-<meta name="description" content="Create scoped mandates for AI agents. Verify every action before it runs. Full audit log. Revoke instantly.">
+<title>MandateCheck — The Permission Layer for AI Agent Commerce</title>
+<meta name="description" content="MandateCheck is the permission layer for AI agent commerce. Give every AI agent a scoped, expiring mandate and verify in about a second whether the owner authorized the action — and up to what limit. USD, EUR, INR, AED and more.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MandateCheck — The Permission Layer for AI Agent Commerce">
+<meta property="og:description" content="Before an AI agent spends, refunds or books, one check answers: ALLOWED or BLOCKED — with the reason audit-logged. Free browser demo, no card.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Landing-only: wider sitemap footer + code teaser (styles.css untouched) */
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.code-teaser{background:#141210;color:#e7e2d6;border-radius:24px;padding:24px 26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.75;overflow-x:auto;text-align:left;box-shadow:var(--shadow)}
+.code-teaser .cm{color:#a89f8d}.code-teaser .kw{color:#c4b5fd}.code-teaser .ok{color:#6ee7b7}.code-teaser .no{color:#fca5a5}
+.cur-amt{font-size:1.7rem;font-weight:900;letter-spacing:-.02em}
+</style>
 </head>
 <body class="landing">
 <div class="glow"></div>
@@ -14,6 +28,9 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features" class="on">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html">Developers</a>
     <a href="pricing.html">Pricing</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
@@ -29,13 +46,13 @@
 <main>
   <header class="hero"><div class="wrap">
     <div class="pill reveal"><span class="dot"></span> Live demo — sign up free, the real tool is in your dashboard</div>
-    <h1 class="reveal d1">Your AI agent can spend money. <em>Who checks it's allowed?</em></h1>
-    <p>MandateCheck gives every agent a scoped, expiring mandate — a signed permission slip. Before any action runs, one check answers: <strong style="color:var(--ink)">ALLOWED</strong> or <strong style="color:var(--ink)">BLOCKED</strong>, with the reason logged.</p>
+    <h1 class="reveal d1">The permission layer for <em>AI agent commerce</em></h1>
+    <p>AI agents now buy, refund, book and pay — worldwide, around the clock. MandateCheck gives every agent a scoped, expiring mandate: a signed permission slip from its owner. Before any action runs, one check — in about a second — answers: <strong style="color:var(--ink)">ALLOWED</strong> or <strong style="color:var(--ink)">BLOCKED</strong>, with the reason logged.</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="signup.html">Create a mandate →</a>
-      <a class="btn" href="index.html#how">How it works</a>
+      <a class="btn" href="developers.html">For developers</a>
     </div>
-    <div class="hero-note">Free demo runs 100% in your browser · No card · No server account</div>
+    <div class="hero-note">Live signed-token API + free demo · No card · No server account needed · Works in any currency</div>
 
     <div class="mock reveal d2" aria-label="Product preview: mandate verification">
       <div class="mock-float f1">🛡️ Mandate MND-DEMO01 · ACTIVE</div>
@@ -47,29 +64,31 @@
             <h4>Agent request</h4>
             <div class="mock-row"><span>Agent</span><b>RefundBot</b></div>
             <div class="mock-row"><span>Action</span><b>Issue refund</b></div>
-            <div class="mock-row"><span>Amount</span><b>₹350</b></div>
-            <div class="mock-row"><span>Mandate limit</span><b>₹500 · expires in 7 days</b></div>
+            <div class="mock-row"><span>Amount</span><b>$42.00 USD</b></div>
+            <div class="mock-row"><span>Mandate limit</span><b>$50 · expires in 7 days</b></div>
+            <div class="mock-row"><span>Owner</span><b>Authorized ✓</b></div>
           </div>
           <div>
             <h4>Verdict</h4>
-            <div class="mock-verdict ok"><div class="big">✅ ALLOWED</div><p>Within scope. Logged to audit trail.</p></div>
-            <div class="mock-verdict no" style="margin-top:12px"><div class="big" style="font-size:1.15rem">⛔ ₹900 refund → BLOCKED</div><p>Exceeds the ₹500 mandate limit.</p></div>
+            <div class="mock-verdict ok"><div class="big">✅ ALLOWED</div><p>Owner-authorized, within scope. Logged to audit trail.</p></div>
+            <div class="mock-verdict no" style="margin-top:12px"><div class="big" style="font-size:1.15rem">⛔ $90 refund → BLOCKED</div><p>Exceeds the $50 mandate limit. Never executed.</p></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="strip reveal d3">
-      <span><b>✓</b> Scoped mandates</span><span><b>✓</b> Instant revoke</span><span><b>✓</b> Full audit log</span>
-      <span><b>✓</b> Expiry built-in</span><span><b>✓</b> Runs in your browser</span><span><b>✓</b> No card to try</span>
+    <div class="strip reveal d3" aria-label="Capabilities">
+      <span><b>✓</b> Scoped mandates</span><span><b>✓</b> ~1-second verdict</span><span><b>✓</b> Instant revoke</span>
+      <span><b>✓</b> Full audit log</span><span><b>✓</b> Expiry built-in</span><span><b>✓</b> Any currency</span>
+      <span><b>✓</b> Demo runs in your browser</span><span><b>✓</b> No card to try</span>
     </div>
   </div></header>
 
   <section id="problem" style="padding-top:20px"><div class="wrap">
     <div class="sec-tag">The problem</div>
     <h2 class="sec-title">Agents act fast. Permissions don't keep up.</h2>
-    <p class="sec-sub">You gave an agent your API key "just for refunds under ₹500". Nothing actually enforces that sentence.</p>
+    <p class="sec-sub">You told an agent "refunds under $50 only". Nothing actually enforces that sentence — in any country, on any platform.</p>
     <div class="grid3">
-      <div class="card"><div class="icon">🔑</div><h3>Keys are all-or-nothing</h3><p>An API key either works or it doesn't. There's no "only refunds, only up to ₹500, only until Friday" built into most tools.</p></div>
+      <div class="card"><div class="icon">🔑</div><h3>Keys are all-or-nothing</h3><p>An API key either works or it doesn't. There's no "only refunds, only up to $50, only until Friday" built into most tools.</p></div>
       <div class="card"><div class="icon">🙈</div><h3>No proof of permission</h3><p>When an agent does something costly, you can't show what it was authorized to do — the instruction lived in a chat prompt.</p></div>
       <div class="card"><div class="icon">🐌</div><h3>Revoking is too slow</h3><p>Killing a runaway agent means rotating keys and breaking everything else that shared them. One mandate = one switch.</p></div>
     </div>
@@ -80,11 +99,24 @@
     <h2 class="sec-title">Three steps. One verdict per action.</h2>
     <p class="sec-sub">A mandate is a small, explicit permission: who, what, how much, until when.</p>
     <div class="grid3">
-      <div class="card"><div class="step-num">1</div><h3>Create a mandate</h3><p>Name the agent, pick the one action it's allowed, set a maximum amount and an expiry. You get a mandate code like <span class="mono">MND-XXXXXX</span>.</p></div>
+      <div class="card"><div class="step-num">1</div><h3>Create a mandate</h3><p>Name the agent, pick the one action it's allowed, set a maximum amount in your currency and an expiry. You get a mandate code like <span class="mono">MND-XXXXXX</span>.</p></div>
       <div class="card"><div class="step-num">2</div><h3>Verify before acting</h3><p>Before the agent acts, check the code + amount. MandateCheck returns ALLOWED or BLOCKED with the exact reason — over limit, expired, revoked, wrong action.</p></div>
       <div class="card"><div class="step-num">3</div><h3>Audit &amp; revoke</h3><p>Every check lands in an audit log. Something looks off? Revoke the mandate in one click — the next check is BLOCKED instantly.</p></div>
     </div>
     <div style="text-align:center;margin-top:34px"><a class="btn btn-primary" href="signup.html">Try it in the dashboard →</a></div>
+  </div></section>
+
+  <section id="currencies" style="padding-top:10px"><div class="wrap">
+    <div class="sec-tag">Worldwide by design</div>
+    <h2 class="sec-title">One mandate model. Every currency.</h2>
+    <p class="sec-sub">Agent commerce doesn't stop at borders, and neither do mandates. The limit is just a number with a currency — set it the way your business already thinks.</p>
+    <div class="grid2">
+      <div class="card reveal"><div class="cur-amt">$50 <span style="font-size:.95rem;color:var(--dim)">USD</span></div><h3 style="margin-top:6px">RefundBot · United States</h3><p>May issue refunds up to $50 per order, expires in 7 days. A $90 refund is BLOCKED before it runs.</p></div>
+      <div class="card reveal d1"><div class="cur-amt">€200 <span style="font-size:.95rem;color:var(--dim)">EUR</span></div><h3 style="margin-top:6px">TravelBot · Europe</h3><p>May book hotels up to €200 per night this month. Anything above needs a new mandate from the owner.</p></div>
+      <div class="card reveal"><div class="cur-amt">₹500 <span style="font-size:.95rem;color:var(--dim)">INR</span></div><h3 style="margin-top:6px">SupportBot · India</h3><p>May approve goodwill credits up to ₹500 per ticket. Every check — allowed or blocked — is audit-logged.</p></div>
+      <div class="card reveal d1"><div class="cur-amt">AED 1,000 <span style="font-size:.95rem;color:var(--dim)">AED</span></div><h3 style="margin-top:6px">OpsBot · UAE</h3><p>May purchase supplies up to AED 1,000 per order until quarter-end, then the permission expires on its own.</p></div>
+    </div>
+    <p style="text-align:center;color:var(--dim);font-size:.88rem;margin-top:20px">Illustrative examples — amounts and currencies are yours to set. The demo takes no payments and moves no money.</p>
   </div></section>
 
   <section id="features" style="padding-top:10px"><div class="wrap">
@@ -92,55 +124,113 @@
     <h2 class="sec-title">Permission, made visible</h2>
     <p class="sec-sub">Everything an agent may do — written down, checked, and revocable.</p>
     <div class="bento">
-      <div class="card wide tint-v reveal"><div class="icon">🎯</div><h3>One action. One limit. One expiry.</h3><p>A mandate is the smallest possible permission: RefundBot may refund up to ₹500 until Friday. Nothing more exists to abuse.</p></div>
+      <div class="card wide tint-v reveal"><div class="icon">🎯</div><h3>One action. One limit. One expiry.</h3><p>A mandate is the smallest possible permission: RefundBot may refund up to $50 until Friday. Nothing more exists to abuse.</p></div>
       <div class="card tint-a reveal d1"><div class="big-n">1 click</div><h3 style="margin-top:8px">Instant revoke</h3><p>Kill a mandate and the next check is BLOCKED. No key rotation, no collateral damage.</p></div>
       <div class="card tint-g reveal d2"><div class="big-n">100%</div><h3 style="margin-top:8px">Checks logged</h3><p>Allowed or blocked, every verification lands in the audit log with its reason.</p></div>
       <div class="card reveal"><div class="icon">⏰</div><h3>Expiry by default</h3><p>Permissions die on schedule instead of living forever in a forgotten config.</p></div>
       <div class="card wide tint-k reveal d1"><h3 style="font-size:1.3rem">"Can I do this?" — answered before it happens.</h3><p>Agents ask first, act second. Over-limit, wrong-action, expired and revoked requests never execute.</p></div>
-      <div class="card reveal d2"><div class="icon">🔒</div><h3>Private by design</h3><p>The demo runs locally in your browser. No server, no tracking, no data leaves the device.</p></div>
+      <div class="card reveal d2"><div class="icon">🔒</div><h3>Private by design</h3><p>Your account and audit log stay in your browser. Mandate create/verify call the live API with only the mandate fields — no tracking, no ads.</p></div>
     </div>
   </div></section>
 
-  <section id="pricing-teaser"><div class="wrap" style="max-width:820px">
-    <div class="sec-tag">Pricing</div>
-    <h2 class="sec-title">Free demo. Honest plans.</h2>
-    <p class="sec-sub">The browser demo is free forever. Hosted Team (₹999/month, planned) and Scale tiers are on the pricing page — not purchasable yet, and we say so plainly.</p>
-    <div style="text-align:center"><a class="btn" href="pricing.html">See pricing →</a></div>
+  <section id="use-cases" style="padding-top:10px"><div class="wrap">
+    <div class="sec-tag">Use cases</div>
+    <h2 class="sec-title">Where mandates earn their keep</h2>
+    <p class="sec-sub">Anywhere an agent can spend, commit or promise on someone's behalf.</p>
+    <div class="grid3">
+      <div class="card"><div class="icon">↩️</div><h3>Refunds &amp; support</h3><p>Support agents resolve tickets fast — inside a per-ticket limit the owner set, with proof for every payout.</p></div>
+      <div class="card"><div class="icon">🛒</div><h3>Agent shopping</h3><p>A buying agent can reorder supplies up to a cap. A prompt-injected $5,000 order hits BLOCKED, not your card.</p></div>
+      <div class="card"><div class="icon">🏨</div><h3>Bookings &amp; travel</h3><p>Travel agents book within a nightly ceiling and date window. Outside it, they must ask the owner first.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:30px"><a class="btn" href="use-cases.html">Explore use cases →</a></div>
   </div></section>
 
-  <section id="faq"><div class="wrap" style="max-width:780px">
+  <section id="developers" style="padding-top:10px"><div class="wrap" style="max-width:860px">
+    <div class="sec-tag">Developers</div>
+    <h2 class="sec-title">One check before the action</h2>
+    <p class="sec-sub">The model is deliberately tiny: present a mandate code, an action and an amount — get a verdict with a reason. The signed-token API is live (POST /api/mandates, POST /api/verify); the flow below is exactly what the dashboard runs today, with a labeled local fallback if the API is unreachable.</p>
+    <div class="code-teaser" aria-label="Example verification flow"><span class="cm">// Before your agent acts, verify the mandate</span>
+<span class="kw">verify</span>({ code: <span class="ok">"MND-DEMO01"</span>, action: <span class="ok">"refund"</span>, amount: 42, currency: <span class="ok">"USD"</span> })
+<span class="cm">→</span> { verdict: <span class="ok">"ALLOWED"</span>, reason: <span class="ok">"Within $50 mandate limit"</span> }
+
+<span class="kw">verify</span>({ code: <span class="ok">"MND-DEMO01"</span>, action: <span class="ok">"refund"</span>, amount: 90, currency: <span class="ok">"USD"</span> })
+<span class="cm">→</span> { verdict: <span class="no">"BLOCKED"</span>, reason: <span class="no">"Exceeds the $50 mandate limit"</span> }</div>
+    <div style="text-align:center;margin-top:28px" class="flex">
+      <a class="btn btn-primary" href="developers.html" style="margin:0 auto">Developer overview →</a>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <a href="docs.html">Read the docs</a> · <a href="api.html">API reference</a> · <a href="integrations.html">Integrations</a>
+    </div>
+  </div></section>
+
+  <section id="pricing-teaser" style="padding-top:10px"><div class="wrap">
+    <div class="sec-tag">Pricing</div>
+    <h2 class="sec-title">Free demo. Honest plans.</h2>
+    <p class="sec-sub">The browser demo is free forever. Hosted tiers are planned — not purchasable yet, no checkout, no card — and we say so plainly.</p>
+    <div class="grid3">
+      <div class="card price-card"><h3>Demo</h3><div class="price">₹0<small> / forever</small></div><p>For trying the flow</p>
+        <ul class="feat"><li>Unlimited local mandates</li><li>Verify simulator</li><li>Local audit log</li><li>Runs 100% in browser</li></ul>
+        <a class="btn" href="signup.html" style="width:100%">Use the demo</a></div>
+      <div class="card price-card featured"><span class="badge badge-live">PLANNED</span><h3 style="margin-top:10px">Team</h3><div class="price">₹999<small> / month</small></div><p>For small agent fleets</p>
+        <ul class="feat"><li>Hosted verification API</li><li>Up to 50 active mandates</li><li>Shared audit log, 90 days</li><li>Instant revoke + webhooks</li></ul>
+        <a class="btn" href="pricing.html" style="width:100%">See planned tiers</a></div>
+      <div class="card price-card"><h3>Scale</h3><div class="price">Custom</div><p>For platforms &amp; marketplaces</p>
+        <ul class="feat"><li>Unlimited mandates</li><li>Per-agent spend policies</li><li>SSO + role-based access</li><li>Priority support</li></ul>
+        <a class="btn" href="contact.html" style="width:100%">Talk to us</a></div>
+    </div>
+    <div style="text-align:center;margin-top:28px"><a class="btn" href="pricing.html">Full pricing &amp; what's live vs planned →</a></div>
+  </div></section>
+
+  <section id="faq" style="padding-top:10px"><div class="wrap" style="max-width:780px">
     <div class="sec-tag">FAQ</div>
     <h2 class="sec-title">Questions, straight answers</h2>
     <div style="height:26px"></div>
     <div id="faqList"></div>
+    <div style="text-align:center;margin-top:22px"><a class="btn" href="faq.html">All questions →</a></div>
   </div></section>
 
-  <section><div class="wrap">
+  <section style="padding-top:10px"><div class="wrap">
     <div class="final-cta reveal">
       <h2>Give your agent a mandate,<br>not your whole account.</h2>
-      <p>Create your first scoped mandate in 20 seconds — free, in your browser, no card.</p>
+      <p>Create your first scoped mandate in 20 seconds — free, in your browser, no card, any currency.</p>
       <a class="btn" href="signup.html">Sign up free →</a>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+      <p>The permission layer for AI agent commerce. Account & audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
+      <a href="index.html">Home</a>
       <a href="index.html#features">Features</a>
       <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="use-cases.html">Use Cases</a>
+      <a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a>
+      <a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="guides.html">Guides</a>
+      <a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
       <a href="about.html">About</a>
+      <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
       <a href="terms.html">Terms of Service</a>
