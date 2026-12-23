@@ -4,17 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Status — MandateCheck</title>
-<meta name="description" content="MandateCheck status, honestly: the website and browser demo are live, the hosted API is at design stage and the backend is planned. No invented uptime percentages.">
+<meta name="description" content="MandateCheck status, honestly: live signed-token API checked in your browser via /api/health, Cloudflare KV storage, auth and payments planned. No invented uptime.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/status.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="Status — MandateCheck">
-<meta property="og:description" content="MandateCheck status, honestly: the website and browser demo are live, the hosted API is at design stage and the backend is planned. No invented uptime percentages.">
+<meta property="og:description" content="MandateCheck status, honestly: live signed-token API checked in your browser via /api/health, Cloudflare KV storage, auth and payments planned. No invented uptime.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/status.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Status — MandateCheck">
-<meta name="twitter:description" content="MandateCheck status, honestly: the website and browser demo are live, the hosted API is at design stage and the backend is planned. No invented uptime percentages.">
+<meta name="twitter:description" content="MandateCheck status, honestly: live signed-token API checked in your browser via /api/health, Cloudflare KV storage, auth and payments planned. No invented uptime.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Lane 8 page-local: mega footer + info-page components (styles.css untouched) */
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 22px}
+@media(max-width:720px){.info-grid{grid-template-columns:1fr}}
+.info-grid .card{padding:20px}.info-grid .k{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.info-grid .v{font-weight:800;font-size:1.02rem;margin-bottom:4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:650;color:var(--muted)}
+.toc a:hover{color:var(--violet);border-color:var(--violet2)}
+.callout{background:var(--lilac);border:1px solid #ddd6fe;border-radius:18px;padding:16px 18px;margin:0 0 20px;font-size:.95rem}
+.callout.warn{background:var(--amber-bg);border-color:#fde68a;color:#92400e}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 16px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tbl td{color:var(--muted)}.tbl td strong{color:var(--ink)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.status-row:last-child{border-bottom:none}
+.status-row .name{font-weight:750}.status-row .desc{color:var(--muted);font-size:.9rem}
+.dot-live,.dot-plan,.dot-check{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.dot-live{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.dot-plan{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.dot-check{background:var(--dim);box-shadow:0 0 0 4px #eee7d8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:26px}
+.tl-item{position:relative;margin-bottom:30px}
+.tl-item::before{content:"";position:absolute;left:-35px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px var(--lilac)}
+.tl-item.plan::before{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.tl-date{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.big404{font-size:clamp(5rem,16vw,9rem);font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;background:linear-gradient(92deg,#7c3aed,#c026d3 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:620px){.link-grid{grid-template-columns:1fr}}
+.link-grid a.card{display:block;color:inherit;transition:.18s}.link-grid a.card:hover{transform:translateY(-2px);border-color:var(--violet2)}
+.faq-cat{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:26px 0 12px}
+.char-count{font-size:.8rem;color:var(--dim);text-align:right;margin-top:4px}
+</style>
 </head>
 <body>
 <div class="glow"></div>
@@ -22,6 +62,9 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html">Developers</a>
     <a href="pricing.html">Pricing</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
@@ -38,57 +81,105 @@
   <section class="page-hero"><div class="wrap" style="max-width:820px">
     <div class="sec-tag">Status</div>
     <h1 class="sec-title">Status, without the theatre</h1>
-    <p class="sec-sub">No fake uptime percentages, no green dots for systems that do not exist yet. This is exactly what is live and what is not.</p>
+    <p class="sec-sub">No fake uptime percentages, no green dots for systems that do not exist yet. The API row below is checked live, in your browser, right now.</p>
     <div class="card prose">
-      <h2>Current state</h2>
-      <ul>
-        <li><strong>Website — live.</strong> This site and all its pages are publicly reachable.</li>
-        <li><strong>Dashboard — live.</strong> Signup, mandate list and audit log are stored in localStorage on your own device; mandate creation and verification call the live API below.</li>
-        <li><strong>Signed-token API — live.</strong> POST /api/mandates issues an HMAC-signed mandate token; POST /api/verify returns a real ALLOWED/BLOCKED verdict (signature, expiry, action, amount). No API key needed for these endpoints. Server-side revocation and hosted accounts are still planned — a signed token stays valid until it expires.</li>
-        <li><strong>Backend &amp; accounts — planned.</strong> Server-side accounts, team workspaces, shared audit logs and webhooks are planned work, not running systems.</li>
-        <li><strong>Payments — not live.</strong> No payment has ever been collected. Paid plans on the <a href="pricing.html">pricing page</a> are planned tiers, not purchasable today.</li>
-      </ul>
+      <div class="flex" style="justify-content:space-between">
+        <h2 style="margin:0">Current state</h2>
+        <button class="btn btn-sm" type="button" id="healthBtn" onclick="checkHealth()">↻ Re-check API</button>
+      </div>
+      <div id="statusRows">
+        <div class="status-row"><div><div class="name"><span class="dot-live"></span>Website</div><div class="desc">This site and all 26 pages.</div></div><span class="badge badge-live">LIVE</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-check" id="apiDot"></span>Signed-token API</div><div class="desc" id="apiDesc">Checking <span class="mono">GET /api/health</span>…</div></div><span class="badge badge-expired" id="apiBadge">CHECKING</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-check" id="kvDot"></span>Mandate registry &amp; audit storage</div><div class="desc" id="kvDesc">Reported by the health check (Cloudflare KV when configured).</div></div><span class="badge badge-expired" id="kvBadge">CHECKING</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-live"></span>Dashboard</div><div class="desc">Signup, mandate list and audit view run in your browser (localStorage); create/verify call the API above.</div></div><span class="badge badge-live">LIVE</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-plan"></span>Server accounts &amp; API keys</div><div class="desc">Real sign-in, team workspaces, shared audit logs, server-side revocation, webhooks.</div></div><span class="badge badge-demo">PLANNED</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-plan"></span>Payments</div><div class="desc">No payment has ever been collected. Paid plans on the <a href="pricing.html">pricing page</a> are planned tiers, not purchasable.</div></div><span class="badge badge-demo">PLANNED</span></div>
+        <div class="status-row"><div><div class="name"><span class="dot-plan"></span>Support email</div><div class="desc">No monitored inbox yet — the <a href="contact.html">contact form</a> is an honest local demo, not email.</div></div><span class="badge badge-demo">PLANNED</span></div>
+      </div>
+      <p id="healthMeta" style="margin-top:14px;font-size:.88rem;color:var(--dim)">Health check has not run yet.</p>
       <h2>Why there is no uptime number here</h2>
-      <p>Uptime percentages only mean something when there is a monitored production service behind them. Today the demo runs on your device, so its "uptime" is your browser's. Publishing a 99.9% badge would be decoration, not information — so we do not. When the hosted API launches, this page will report its real, measured status.</p>
+      <p>Uptime percentages only mean something with a monitored production service and a measurement history behind them. We do not have that history yet, so publishing “99.9%” would be decoration, not information. Instead, this page asks the API directly — the verdict above is whatever <span class="mono">/api/health</span> answered your browser just now.</p>
       <h2>If something looks broken</h2>
-      <p>If a page fails to load or the demo misbehaves, first try a hard refresh — demo data lives in your browser, and clearing site data resets it. Still broken? Report it on the <a href="contact.html">contact page</a> with what you clicked and what you saw. Recent changes are listed on the <a href="changelog.html">changelog</a>.</p>
-      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Try the live demo →</a><a class="btn" href="changelog.html">See the changelog</a></div>
+      <p>Try a hard refresh first — demo data lives in your browser, and clearing site data resets it. If the API row shows unreachable, the dashboard falls back to a labeled local demo. Still broken? Report it on the <a href="contact.html">contact page</a>. Recent changes are on the <a href="changelog.html">changelog</a>.</p>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Try the live demo →</a><a class="btn" href="api.html">API reference</a><a class="btn" href="changelog.html">Changelog</a></div>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="changelog.html">Changelog</a>
-      <a href="status.html">Status</a>
+      <a href="index.html">Home</a><a href="index.html#features">Features</a><a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a><a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a><a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a><a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a><a href="guides.html">Guides</a><a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a><a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Idea stage — live API, no paying customers yet, paid plans planned.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
+<script>
+function setRow(dotId,badgeId,descId,state,badge,desc){
+  var d=document.getElementById(dotId),b=document.getElementById(badgeId),p=document.getElementById(descId);
+  if(d)d.className=state==="live"?"dot-live":(state==="plan"?"dot-plan":"dot-check");
+  if(b){b.textContent=badge;b.className="badge "+(state==="live"?"badge-live":(state==="plan"?"badge-demo":"badge-revoked"));}
+  if(p&&desc)p.innerHTML=desc;
+}
+function checkHealth(){
+  var meta=document.getElementById("healthMeta"),btn=document.getElementById("healthBtn");
+  setRow("apiDot","apiBadge","apiDesc","check","CHECKING",'Checking <span class="mono">GET /api/health</span>…');
+  setRow("kvDot","kvBadge","kvDesc","check","CHECKING","Reported by the health check (Cloudflare KV when configured).");
+  if(btn)btn.disabled=true;
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
+  var t0=Date.now();
+  fetch("/api/health",{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(j){
+      if(timer)clearTimeout(timer);
+      var ms=Date.now()-t0;
+      setRow("apiDot","apiBadge","apiDesc","live","LIVE",
+        'Answered <span class="mono">GET /api/health</span> in '+ms+' ms · status <strong>'+String(j.status||"ok")+'</strong> · version '+String(j.version||"—")+
+        ' · endpoints: health, create mandate, verify, audit.');
+      if(j.storage==="cloudflare-kv"){
+        setRow("kvDot","kvBadge","kvDesc","live","LIVE","Health check reports <strong>cloudflare-kv</strong> — mandate registry and audit records persist in Cloudflare KV.");
+      }else{
+        setRow("kvDot","kvBadge","kvDesc","plan","STATELESS",
+          "Health check reports <strong>"+String(j.storage||"stateless-only")+"</strong> — signed-token verification works statelessly; KV registry/audit storage is not active on this deployment.");
+      }
+      if(meta)meta.textContent="Last checked "+new Date().toLocaleTimeString()+" · server time "+(j.time||"—")+" · this check ran in your browser, just now.";
+    })
+    .catch(function(e){
+      if(timer)clearTimeout(timer);
+      setRow("apiDot","apiBadge","apiDesc","down","UNREACHABLE",
+        "Your browser could not reach <span class=\"mono\">/api/health</span> ("+String(e&&e.message||e)+"). If you opened this page as a local file, the API cannot answer — use the deployed site.");
+      setRow("kvDot","kvBadge","kvDesc","down","UNKNOWN","Cannot be reported while the API is unreachable.");
+      if(meta)meta.textContent="Last checked "+new Date().toLocaleTimeString()+" · check failed — no status is being faked in its place.";
+    })
+    .then(function(){if(btn)btn.disabled=false;});
+}
+checkHealth();
+</script>
 </body>
 </html>
