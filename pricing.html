@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — MandateCheck</title>
+<meta name="description" content="MandateCheck pricing: free browser demo forever, planned hosted Team and Scale tiers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links">
+    <a href="index.html#problem">Problem</a>
+    <a href="index.html#how">How it works</a>
+    <a href="index.html#features">Features</a>
+    <a href="pricing.html" class="on">Pricing</a>
+    <a href="index.html#faq">FAQ</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+</div></nav>
+
+<main>
+  <section style="padding-top:56px"><div class="wrap">
+    <div class="sec-tag">Pricing</div>
+    <h1 class="sec-title">Simple plans, honest limits</h1>
+    <p class="sec-sub">Demo is free forever in your browser. Paid plans below are the planned hosted tiers — not purchasable yet.</p>
+    <div class="grid3">
+      <div class="card price-card"><h3>Demo</h3><div class="price">₹0<small> / forever</small></div><p>For trying the flow</p>
+        <ul class="feat"><li>Unlimited local mandates</li><li>Verify simulator</li><li>Local audit log</li><li>Runs 100% in browser</li></ul>
+        <a class="btn" href="signup.html" style="width:100%">Use the demo</a></div>
+      <div class="card price-card featured"><span class="badge badge-live">MOST POPULAR · PLANNED</span><h3 style="margin-top:10px">Team</h3><div class="price">₹999<small> / month</small></div><p>For small agent fleets</p>
+        <ul class="feat"><li>Hosted verification API</li><li>Up to 50 active mandates</li><li>Shared audit log, 90 days</li><li>Instant revoke + webhooks</li></ul>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="toast('Team plan is planned, not live yet — the free demo is fully working.')">Join waitlist (demo)</button></div>
+      <div class="card price-card"><h3>Scale</h3><div class="price">Custom</div><p>For platforms &amp; marketplaces</p>
+        <ul class="feat"><li>Unlimited mandates</li><li>Per-agent spend policies</li><li>SSO + role-based access</li><li>Priority support</li></ul>
+        <button class="btn" type="button" style="width:100%" onclick="toast('Scale plan is planned, not live yet — start with the free demo.')">Talk to us (demo)</button></div>
+    </div>
+
+    <div class="card mt" style="max-width:820px;margin-left:auto;margin-right:auto">
+      <h3 class="mb">What's real today vs planned</h3>
+      <div class="switch-row"><div><strong>Demo (₹0)</strong><div style="color:var(--muted);font-size:.88rem">Real and working now — signup, dashboard, create/verify/revoke/audit, all local in your browser.</div></div><span class="badge badge-live">LIVE</span></div>
+      <div class="switch-row"><div><strong>Team (₹999/mo)</strong><div style="color:var(--muted);font-size:.88rem">Planned hosted API. No checkout, no card, nothing to buy yet.</div></div><span class="badge badge-demo">PLANNED</span></div>
+      <div class="switch-row"><div><strong>Scale (Custom)</strong><div style="color:var(--muted);font-size:.88rem">Planned. SSO and policies ship with the hosted version.</div></div><span class="badge badge-demo">PLANNED</span></div>
+    </div>
+  </div></section>
+
+  <section style="padding-top:10px"><div class="wrap">
+    <div class="final-cta reveal">
+      <h2>Start free. Upgrade when hosted lands.</h2>
+      <p>Create your first scoped mandate in 20 seconds — free, in your browser, no card.</p>
+      <a class="btn" href="signup.html">Sign up free →</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap foot-in">
+  <div><strong style="color:var(--ink)">MandateCheck</strong> — permission checks for AI agents.<br>Demo build: everything runs locally in your browser. No data leaves this device.</div>
+  <div class="foot-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="login.html">Log in</a>
+    <a href="signup.html">Sign up</a>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
