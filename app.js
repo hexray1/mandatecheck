@@ -700,3 +700,240 @@ function initDevTools() {
   });
 }
 document.addEventListener("DOMContentLoaded", initDevTools);
+
+/* ---------- Lane 3: auth pages + settings (professional upgrade) ----------
+   Redefines initSignup/initLogin/renderSettings/toggleSetting/saveProfile
+   (later declarations win) to add: password visibility toggle, inline +
+   form-level error states with aria-invalid, loading state on submit,
+   password strength meter, terms check, already-signed-in note, settings
+   avatar/account meta/data counts and role=switch aria-checked sync.
+   Account stays browser-local (localStorage) — no fake server claims.
+   Success still redirects to dashboard.html. */
+function fieldErr(id, show) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle("show", !!show);
+  var input = document.querySelector('[aria-describedby~="' + id + '"]');
+  if (input) {
+    if (show) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+  return !show;
+}
+function lane3SetLoading(btn, loading, label) {
+  if (!btn) return;
+  var lbl = btn.querySelector(".btn-label");
+  if (loading) {
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    if (!btn.querySelector(".spinner")) {
+      var s = document.createElement("span");
+      s.className = "spinner"; s.setAttribute("aria-hidden", "true");
+      btn.insertBefore(s, btn.firstChild);
+    }
+    if (lbl && label) lbl.textContent = label;
+  } else {
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    var sp = btn.querySelector(".spinner");
+    if (sp) sp.remove();
+    if (lbl && label) lbl.textContent = label;
+  }
+}
+function lane3AuthError(msg) {
+  var e = document.getElementById("eAuth");
+  if (!e) return;
+  if (msg) { e.textContent = msg; e.hidden = false; }
+  else { e.textContent = ""; e.hidden = true; }
+}
+function lane3InitPassToggles() {
+  document.querySelectorAll("[data-toggle-pass]").forEach(function (btn) {
+    if (btn.dataset.lane3Bound) return;
+    btn.dataset.lane3Bound = "1";
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", String(show));
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      input.focus();
+    });
+  });
+}
+function lane3ClearOnInput(inputId, errId) {
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  input.addEventListener("input", function () { fieldErr(errId, false); lane3AuthError(""); });
+  input.addEventListener("change", function () { fieldErr(errId, false); });
+}
+function lane3SessionNote() {
+  var note = document.getElementById("authSessionNote");
+  if (!note) return;
+  var u = currentUser();
+  if (!u) { note.hidden = true; return; }
+  note.innerHTML = "You're already signed in as <strong>" + esc(u.name) + "</strong> (" + esc(u.email) + "). " +
+    '<a href="dashboard.html">Go to dashboard →</a> or <a href="#" onclick="logout();return false;">log out</a> to switch account.';
+  note.hidden = false;
+}
+function lane3FocusFirstError(form) {
+  var bad = form.querySelector('[aria-invalid="true"]');
+  if (bad) bad.focus();
+}
+
+function initSignup() {
+  var form = document.getElementById("signupForm");
+  if (!form) return;
+  lane3InitPassToggles(); lane3SessionNote();
+  lane3ClearOnInput("sName", "eName");
+  lane3ClearOnInput("sEmail", "eEmail");
+  lane3ClearOnInput("sPass", "ePass");
+  lane3ClearOnInput("sTerms", "eTerms");
+  var pass = document.getElementById("sPass"), bar = document.getElementById("passStrengthBar");
+  if (pass && bar) pass.addEventListener("input", function () {
+    var v = pass.value, score = 0;
+    if (v.length >= 6) score++;
+    if (v.length >= 10) score++;
+    if (/[0-9]/.test(v) && /[a-zA-Z]/.test(v)) score++;
+    if (/[^a-zA-Z0-9]/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v))) score++;
+    bar.className = v.length ? "s" + Math.max(1, score) : "";
+  });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById("sName").value.trim();
+    var email = document.getElementById("sEmail").value.trim().toLowerCase();
+    var pw = pass.value;
+    var terms = document.getElementById("sTerms");
+    var ok = true;
+    ok = fieldErr("eName", name.length < 1) && ok;
+    ok = fieldErr("eEmail", !EMAIL_RE.test(email)) && ok;
+    ok = fieldErr("ePass", pw.length < 6) && ok;
+    ok = fieldErr("eTerms", !!(terms && !terms.checked)) && ok;
+    lane3AuthError("");
+    if (!ok) { lane3FocusFirstError(form); return; }
+    var btn = document.getElementById("signupBtn");
+    lane3SetLoading(btn, true, "Creating account…");
+    setTimeout(function () {
+      var existing = load(LS.user, null);
+      if (existing && existing.email === email && existing.passDigest) {
+        lane3SetLoading(btn, false, "Create demo account →");
+        lane3AuthError("An account with this email already exists in this browser — log in instead.");
+        document.getElementById("sEmail").focus();
+        return;
+      }
+      var user = { name: name, email: email, passDigest: hashPassword(pw), createdAt: Date.now() };
+      save(LS.user, user); setSession(user);
+      window.location.href = "dashboard.html";
+    }, 500);
+  });
+}
+
+function initLogin() {
+  var form = document.getElementById("loginForm");
+  if (form) {
+    lane3InitPassToggles(); lane3SessionNote();
+    lane3ClearOnInput("lEmail", "eEmail");
+    lane3ClearOnInput("lPass", "ePass");
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var email = document.getElementById("lEmail").value.trim().toLowerCase();
+      var pw = document.getElementById("lPass").value;
+      var ok = true;
+      ok = fieldErr("eEmail", !EMAIL_RE.test(email)) && ok;
+      ok = fieldErr("ePass", pw.length < 6) && ok;
+      lane3AuthError("");
+      if (!ok) { lane3FocusFirstError(form); return; }
+      var btn = document.getElementById("loginBtn");
+      lane3SetLoading(btn, true, "Logging in…");
+      setTimeout(function () {
+        var existing = load(LS.user, null), msg = "";
+        if (!existing) msg = "No demo account found in this browser yet — sign up first, or continue as demo guest.";
+        else if (!existing.passDigest) msg = "This demo account was saved in an older format — sign up again with the same email to refresh it.";
+        else if (existing.email !== email || existing.passDigest !== hashPassword(pw)) msg = "Email or password doesn't match the demo account in this browser.";
+        if (msg) {
+          lane3SetLoading(btn, false, "Log in →");
+          lane3AuthError(msg);
+          document.getElementById("lPass").focus();
+          return;
+        }
+        setSession(existing);
+        window.location.href = "dashboard.html";
+      }, 500);
+    });
+  }
+  var guest = document.getElementById("guestBtn");
+  if (guest) guest.addEventListener("click", function () {
+    lane3SetLoading(guest, true, "Opening demo…");
+    setTimeout(function () {
+      setSession({ name: "Demo Guest", email: "guest@demo.local", guest: true });
+      window.location.href = "dashboard.html";
+    }, 400);
+  });
+}
+
+/* ---------- Lane 3: settings ---------- */
+function renderSettings() {
+  var u = currentUser();
+  if (!u) return;
+  var n = document.getElementById("pName"), e = document.getElementById("pEmail");
+  if (n && document.activeElement !== n) n.value = u.name;
+  if (e) e.value = u.email;
+  var map = { swAlerts: "alerts", swConfirm: "confirmRevoke", swDemo: "autoDemo" };
+  Object.keys(map).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var on = !!settings[map[id]];
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-checked", String(on));
+  });
+  var avatar = document.getElementById("avatarInitials");
+  if (avatar) {
+    var parts = String(u.name || "?").trim().split(/\s+/);
+    avatar.textContent = (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
+  }
+  var badge = document.getElementById("acctBadge");
+  if (badge) badge.textContent = u.guest ? "DEMO GUEST · LOCAL ONLY" : "DEMO ACCOUNT · LOCAL ONLY";
+  var meta = document.getElementById("acctMeta");
+  if (meta) {
+    if (u.guest) {
+      meta.textContent = "Demo guest session — no account is saved. Sign up to keep a named demo account in this browser.";
+    } else {
+      var stored = load(LS.user, null);
+      meta.textContent = "Browser-local demo account" +
+        (stored && stored.email === u.email && stored.createdAt ? " · created " + fmtDate(stored.createdAt) : "") +
+        ". Not synced to any server.";
+    }
+  }
+  var counts = document.getElementById("dataCounts");
+  if (counts) {
+    counts.textContent = "Currently stored in this browser: " + mandates.length +
+      (mandates.length === 1 ? " mandate" : " mandates") + " and " + audit.length +
+      (audit.length === 1 ? " audit check" : " audit checks") + ".";
+  }
+  renderSideUser();
+}
+function toggleSetting(key) {
+  settings[key] = !settings[key];
+  save(LS.settings, settings); renderSettings();
+  toast("Preference saved in this browser.");
+}
+function saveProfile() {
+  var u = currentUser(); if (!u) return;
+  var input = document.getElementById("pName");
+  var name = input.value.trim();
+  if (!fieldErr("ePName", name.length < 1)) { input.focus(); return; }
+  var btn = document.getElementById("saveProfileBtn");
+  lane3SetLoading(btn, true, "Saving…");
+  setTimeout(function () {
+    var stored = load(LS.user, null);
+    if (stored && stored.email === u.email) { stored.name = name; save(LS.user, stored); }
+    setSession({ name: name, email: u.email, guest: u.guest });
+    lane3SetLoading(btn, false, "Save profile");
+    renderSettings(); toast("Profile saved.");
+  }, 400);
+}
+var lane3OrigResetData = resetData;
+resetData = function () { lane3OrigResetData(); renderSettings(); };
+document.addEventListener("DOMContentLoaded", function () {
+  lane3ClearOnInput("pName", "ePName");
+});
