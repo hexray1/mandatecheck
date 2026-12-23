@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — MandateCheck</title>
+<meta name="description" content="Log in to your MandateCheck demo dashboard, or continue as a demo guest.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links">
+    <a href="index.html#how">How it works</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="index.html#faq">FAQ</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+</div></nav>
+
+<main>
+  <div class="auth-wrap">
+    <div class="auth-box card reveal">
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Log in to your mandate dashboard.</p>
+      <div class="demo-note">ℹ️ <strong>Honest demo note:</strong> ye account sirf is browser me hai (localStorage) — koi server login nahi hai. Dusre browser/device par ye email-password kaam nahi karega. Demo guest se bina account bhi dashboard khul jata hai.</div>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="lEmail">Email</label>
+          <input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email">
+          <div class="err" id="eEmail">Enter a valid email address.</div></div>
+        <div class="field"><label for="lPass">Password</label>
+          <input type="password" id="lPass" placeholder="Your demo password" autocomplete="current-password">
+          <div class="err" id="ePass">Password must be at least 6 characters.</div></div>
+        <div class="err" id="eAuth" style="margin-bottom:12px"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Log in →</button>
+      </form>
+      <div class="or">or</div>
+      <button class="btn btn-violet" id="guestBtn" type="button" style="width:100%">👀 Continue as demo guest</button>
+      <p style="text-align:center;margin-top:18px;font-size:.92rem;color:var(--muted)">New here? <a href="signup.html"><strong>Sign up free</strong></a></p>
+      <p style="text-align:center;margin-top:10px;font-size:.88rem"><a href="index.html">← Back to home</a></p>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
