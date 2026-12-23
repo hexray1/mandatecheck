@@ -3,10 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Compare — MandateCheck vs manual approval, API keys &amp; doing nothing</title>
-<meta name="description" content="An honest comparison: MandateCheck vs manual human approval vs plain API keys vs doing nothing — speed, limit control, audit, revocation and setup, including where MandateCheck is weaker today.">
+<title>Compare — MandateCheck vs manual approval, API keys &amp; building in-house</title>
+<meta name="description" content="An honest comparison: MandateCheck vs manual human approval vs plain API keys vs building in-house vs doing nothing — speed, limit control, audit, revocation, setup and cost, including where MandateCheck is weaker today.">
 <meta property="og:title" content="Compare — MandateCheck">
-<meta property="og:description" content="MandateCheck vs manual approval, plain API keys and doing nothing. Honest table, weaknesses included.">
+<meta property="og:description" content="MandateCheck vs manual approval, plain API keys, building in-house and doing nothing. Honest table, weaknesses included.">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/compare.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Compare — MandateCheck">
+<meta name="twitter:description" content="MandateCheck vs manual approval, plain API keys, building in-house and doing nothing. Honest table, weaknesses included.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/compare.html">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
@@ -18,7 +25,7 @@
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
     <a href="pricing.html">Pricing</a>
-    <a href="compare.html" class="on">Compare</a>
+    <a href="compare.html" class="on" aria-current="page">Compare</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
@@ -33,7 +40,7 @@
 <main>
   <section style="padding-top:56px"><div class="wrap">
     <div class="sec-tag">Compare</div>
-    <h1 class="sec-title">Four ways to control an AI agent.<br>One honest table.</h1>
+    <h1 class="sec-title">Five ways to control an AI agent.<br>One honest table.</h1>
     <p class="sec-sub">MandateCheck is new and its hosted backend is still planned — so this page says plainly where the alternatives beat us today, not just where we win.</p>
 
     <div class="cmp-wrap reveal">
@@ -43,6 +50,7 @@
           <th class="cmp-us">🛡️ MandateCheck<small>Scoped mandate per agent</small></th>
           <th>🧑 Manual human approval<small>A person OKs each action</small></th>
           <th>🔑 Plain API keys<small>One key, full access</small></th>
+          <th>🏗️ Building in-house<small>Your own permission layer</small></th>
           <th>🙈 Doing nothing<small>Agent acts unchecked</small></th>
         </tr></thead>
         <tbody>
@@ -51,6 +59,7 @@
             <td class="cmp-us"><span class="win">Instant verdict</span> — check runs before the action, no human in the loop. <span class="lose">Honest caveat:</span> hosted latency is unmeasured until the backend ships; we claim no millisecond numbers.</td>
             <td><span class="win">Best judgment</span>, but minutes to hours per action — and it stops entirely when the approver sleeps.</td>
             <td><span class="win">Fastest</span> — no check at all, the key just works.</td>
+            <td>As fast as you engineer it — you own the latency, the uptime and the 3 a.m. pager when it slows down.</td>
             <td><span class="win">Fastest</span> — nothing between the agent and the action.</td>
           </tr>
           <tr>
@@ -58,6 +67,7 @@
             <td class="cmp-us"><span class="win">Per-agent, per-action caps</span> — one action type, max amount, expiry. Over-limit = blocked with the reason.</td>
             <td>Flexible — a human can judge context no rule captures. But inconsistent, and rubber-stamping creeps in at volume.</td>
             <td><span class="bad">All or nothing.</span> A key that can refund ₹500 can usually refund ₹50,000. Scoped keys exist on some platforms, but rarely per-amount.</td>
+            <td><span class="win">Total control</span> — any rule you can code, including ones we will never offer. Also: every edge case is yours to discover.</td>
             <td><span class="bad">None.</span> The agent's own prompt is the only limit — and prompts get talked around.</td>
           </tr>
           <tr>
@@ -65,6 +75,7 @@
             <td class="cmp-us"><span class="win">Every check logged</span> — allowed and blocked, with code, amount and reason. Today: local browser log (demo). Hosted shared log: planned.</td>
             <td>Whatever the approver remembers or writes down. Chat threads make poor audit logs.</td>
             <td>Provider-side request logs, if the platform offers them — they show the action happened, not whether it should have.</td>
+            <td>Exactly as good as the logging you build and retain. Done well, it can beat everyone here; skipped, it silently does not exist.</td>
             <td><span class="bad">None</span> until a customer complains or a bill arrives.</td>
           </tr>
           <tr>
@@ -72,6 +83,7 @@
             <td class="cmp-us"><span class="win">Revoke one mandate</span> — that agent stops, others keep working; next check blocks instantly (demo-proven locally).</td>
             <td>Stop approving — effective, but only once a human notices the problem.</td>
             <td>Rotate the key — stops everything using it, including agents that did nothing wrong.</td>
+            <td>Whatever you implement — instant if you designed for it, a deploy-and-pray if you did not.</td>
             <td><span class="bad">Nothing to revoke.</span> You find out after the damage.</td>
           </tr>
           <tr>
@@ -79,6 +91,7 @@
             <td class="cmp-us">Demo: <span class="win">20 seconds</span> in the browser. Production: <span class="lose">real integration work</span> — your code must call the check before acting, and the hosted API isn't live yet.</td>
             <td><span class="win">Zero setup</span> — just a person and a chat window. Cost shows up later as their time.</td>
             <td><span class="win">Minutes</span> — paste a key and go. The most mature, battle-tested option here.</td>
+            <td><span class="lose">Weeks to months</span> of design, build, security review and maintenance — before the first agent is checked.</td>
             <td><span class="win">Zero</span> — that's exactly the problem.</td>
           </tr>
           <tr>
@@ -86,6 +99,7 @@
             <td class="cmp-us">Demo free. Hosted: <a href="pricing.html#calc">planned per-check pricing</a> (from $49/mo planned) — not purchasable yet, no payment taken.</td>
             <td>Approver's salary/time per action — cheap at 5 actions/day, brutal at 5,000.</td>
             <td>Usually included with the platform. <span class="win">Cheapest real option.</span></td>
+            <td>No vendor fee, but real engineering salary: build, hosting, on-call and every future policy change. Cheap only if the team already exists.</td>
             <td>Free — until the first runaway refund, discount or data export.</td>
           </tr>
           <tr>
@@ -93,6 +107,7 @@
             <td class="cmp-us"><span class="lose">Our weakest row, honestly:</span> new product, demo stage, no hosted backend yet, no compliance certifications, no uptime track record. A local demo check can be bypassed by anyone controlling the browser — production enforcement needs the planned server-side API.</td>
             <td><span class="win">Proven for centuries.</span> Humans catch weird context automation misses.</td>
             <td><span class="win">Industry standard</span> for decades, hardened by every major platform.</td>
+            <td><span class="win">You audit your own code</span> and hold your own data — no vendor trust needed. The risk moves to your team's security depth and bus factor.</td>
             <td>Fine right up until it isn't — risk grows with every action the agent can take.</td>
           </tr>
           <tr>
@@ -100,6 +115,7 @@
             <td class="cmp-us">Agents acting often, within clear limits: refunds, payments, discounts, exports — where you want speed <em>and</em> a hard cap.</td>
             <td>Rare, high-value, judgment-heavy actions.</td>
             <td>Trusted internal tools where full access is genuinely fine.</td>
+            <td>Large platforms with unusual rules, strict data-residency needs, or an existing platform team.</td>
             <td>Read-only agents, or actions with zero money/data impact.</td>
           </tr>
         </tbody>
@@ -112,10 +128,24 @@
     <div class="sec-tag">Where we lose — sach me</div>
     <h2 class="sec-title">Pick the alternative if this is you</h2>
     <p class="sec-sub">A comparison that only flatters us would be marketing. These are real reasons to choose something else today.</p>
-    <div class="grid3">
+    <div class="grid2">
       <div class="card reveal"><div class="icon">🧑</div><h3>Keep manual approval if…</h3><p>Your agent acts a few times a day, amounts are large, or every case needs human judgment. A person will beat any rule engine there — MandateCheck adds nothing until volume or speed starts hurting.</p></div>
       <div class="card reveal d1"><div class="icon">🔑</div><h3>Keep plain API keys if…</h3><p>The tool is internal, trusted, and full access is acceptable. Keys are mature and free; adding a permission layer you don't need is just another thing to maintain.</p></div>
-      <div class="card reveal d2"><div class="icon">⏳</div><h3>Wait on us if…</h3><p>You need production enforcement today. Our hosted backend is planned, not live — the current demo runs in your browser and proves the flow, not server-side security. Use the demo to design your limits; enforce them when hosted lands.</p></div>
+      <div class="card reveal"><div class="icon">🏗️</div><h3>Build in-house if…</h3><p>You are a platform with unusual rules, strict data-residency requirements, or a platform team with spare capacity. Full control is a real advantage — just budget honestly for maintenance, security review and on-call, not only the first build.</p></div>
+      <div class="card reveal d1"><div class="icon">⏳</div><h3>Wait on us if…</h3><p>You need production enforcement today. Our hosted backend is planned, not live — the current demo runs in your browser and proves the flow, not server-side security. Use the demo to design your limits; enforce them when hosted lands.</p></div>
+    </div>
+
+
+    <div style="max-width:820px;margin:40px auto 0">
+      <h3 class="mb" style="text-align:center;font-size:1.35rem">Quick decision guide</h3>
+      <div class="card" style="padding:8px 28px">
+        <div class="switch-row"><div><strong>Few actions a day, high value, judgment-heavy</strong></div><span class="badge badge-expired">MANUAL APPROVAL</span></div>
+        <div class="switch-row"><div><strong>Trusted internal tool, full access is fine</strong></div><span class="badge badge-expired">PLAIN API KEYS</span></div>
+        <div class="switch-row"><div><strong>Unusual rules or strict data residency + platform team</strong></div><span class="badge badge-expired">BUILD IN-HOUSE</span></div>
+        <div class="switch-row"><div><strong>Read-only agent, zero money/data impact</strong></div><span class="badge badge-expired">DO NOTHING</span></div>
+        <div class="switch-row"><div><strong>Frequent actions inside clear limits, hard cap + audit wanted</strong></div><span class="badge badge-live">MANDATECHECK DEMO → HOSTED (PLANNED)</span></div>
+      </div>
+      <p class="calc-note" style="margin-top:14px;text-align:center">Estimating the hosted cost for your volume? <a href="pricing.html#calc">Try the per-check calculator →</a> Planned pricing only — no payment is collected.</p>
     </div>
 
     <div class="card mt" style="max-width:820px;margin-left:auto;margin-right:auto">
@@ -136,23 +166,38 @@
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
+      <a href="index.html">Home</a>
       <a href="index.html#features">Features</a>
       <a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a>
       <a href="compare.html">Compare</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a>
+      <a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="guides.html">Guides</a>
+      <a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
       <a href="about.html">About</a>
+      <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
       <a href="terms.html">Terms of Service</a>
@@ -162,7 +207,7 @@
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet. No checkout, no payment collected.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
