@@ -4,31 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developers — MandateCheck</title>
-<meta name="description" content="MandateCheck developer quickstart: verify an AI agent's mandate before it acts. Planned REST API design with JavaScript, Python and cURL examples — SDKs are planned, browser demo is live today.">
-<meta property="og:title" content="Developers — MandateCheck">
-<meta property="og:description" content="5-minute quickstart for checking AI agent permissions: mandate token, one verify call, ALLOWED or BLOCKED with a reason. REST design preview; SDKs planned.">
+<meta name="description" content="MandateCheck developer quickstart: verify an AI agent's mandate before it acts. Live REST API with copy-paste cURL, JavaScript and Python examples — no SDK or API key needed.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Developers — MandateCheck">
+<meta property="og:description" content="MandateCheck developer quickstart: verify an AI agent's mandate before it acts. Live REST API with copy-paste cURL, JavaScript and Python examples — no SDK or API key needed.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/developers.html">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
-<style>
-.code-card{background:#141210;border:1px solid #141210;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px;text-align:left}
-.code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,253,248,.14);flex-wrap:wrap}
-.code-head .lang{color:#fff;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
-.code-head .file{color:#a89f8d;font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace}
-.copy-btn{background:rgba(255,253,248,.1);color:#fff;border:1px solid rgba(255,253,248,.28);border-radius:999px;padding:6px 16px;font-size:.8rem;font-weight:700;transition:.15s}
-.copy-btn:hover{background:var(--violet);border-color:var(--violet)}
-.code-card pre{padding:20px;overflow-x:auto}
-.code-card code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.65;color:#f4eee1;white-space:pre}
-.qs-step{display:flex;gap:18px;text-align:left}
-.qs-step .step-num{flex-shrink:0;margin-bottom:0}
-.qs-step h3{margin-bottom:6px}
-.qs-step p{color:var(--muted);font-size:.94rem}
-.qs-list{display:grid;gap:18px;margin-bottom:18px}
-.dev-h2{font-size:1.5rem;letter-spacing:-.02em;font-weight:850;margin:44px 0 8px;text-align:left}
-.dev-sub{color:var(--muted);margin-bottom:22px;text-align:left;max-width:680px}
-@media(max-width:520px){.qs-step{flex-direction:column;gap:12px}.code-card pre{padding:16px}.code-card code{font-size:.78rem}}
-</style>
+<style>.nav-links{gap:16px;font-size:.88rem}.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.foot-grid{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="glow"></div>
@@ -36,8 +22,10 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
-    <a href="pricing.html">Pricing</a>
+    <a href="docs.html">Docs</a>
     <a href="developers.html" class="on">Developers</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="pricing.html">Pricing</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
@@ -50,188 +38,190 @@
 </div></nav>
 
 <main>
-  <section class="page-hero"><div class="wrap" style="max-width:900px">
+  <section class="doc-hero"><div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span aria-current="page">Developers</span></nav>
     <div class="sec-tag">Developers</div>
-    <h1 class="sec-title">One verify call before your agent acts</h1>
-    <p class="sec-sub">Give each agent a scoped, expiring mandate token. Before it issues a refund, places an order or exports data, your code asks MandateCheck one question and gets back <strong>ALLOWED</strong> or <strong>BLOCKED</strong> — with the exact reason.</p>
+    <h1 class="sec-title">Gate your agent's next action in 5 minutes</h1>
+    <p class="sec-sub">One signed token, one verify call, an ALLOWED/BLOCKED verdict with a reason. Copy-paste cURL, JavaScript and Python against the live API.</p>
+    <div class="doc-layout">
+      <aside class="doc-side" aria-label="Developers contents">
+        <h4>Start</h4>
+        <a href="#quickstart">Quickstart (5 minutes)</a>
+        <a href="#curl">cURL</a>
+        <a href="#javascript">JavaScript</a>
+        <a href="#python">Python</a>
+        <h4>Build right</h4>
+        <a href="#pattern">The fail-closed pattern</a>
+        <a href="#handling">Handling verdicts &amp; errors</a>
+        <a href="#testing">Testing checklist</a>
+        <h4>Reference</h4>
+        <a href="api.html">API reference →</a>
+        <a href="docs.html">Documentation →</a>
+        <a href="status.html">API status →</a>
+      </aside>
+      <div class="doc-main">
 
-    <div class="demo-note" style="text-align:left">
-      <strong>Honest status:</strong> official SDKs are <strong>planned, not published yet</strong>. What exists today: the <a href="dashboard.html">dashboard</a> plus a live signed-token API — POST /api/mandates issues a token, POST /api/verify returns ALLOWED/BLOCKED. The /v1 snippets below preview the planned hosted API shape; their host name and keys are placeholders.
-    </div>
+        <div class="card" id="quickstart">
+          <span class="badge badge-live">● API LIVE · NO KEY NEEDED</span>
+          <h2 style="margin-top:12px">Quickstart — verify an agent in 5 minutes</h2>
+          <p>MandateCheck is plain HTTPS + JSON — no SDK to install, no API key to wait for. Base URL:</p>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Base URL</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>https://mandatecheck-nine.vercel.app/api</code></pre></div>
+          <ol>
+            <li><strong>Create</strong> a mandate for your agent (<code>POST /api/mandates</code>) — you get a signed token.</li>
+            <li><strong>Verify</strong> that token right before the agent acts (<code>POST /api/verify</code>).</li>
+            <li><strong>Act only on <code>ALLOWED</code></strong> — everything else is a no.</li>
+          </ol>
+          <div class="callout callout-live"><strong>Sanity check first:</strong> <code>curl https://mandatecheck-nine.vercel.app/api/health</code> should return <code>{"status":"ok", ...}</code>. If it does, every example on this page will run as-is.</div>
+        </div>
 
-    <h2 class="dev-h2">5-minute quickstart</h2>
-    <p class="dev-sub">The same flow works in the demo today; steps 3–5 show how it will look against the planned hosted API.</p>
-    <div class="qs-list">
-      <div class="card qs-step">
-        <div class="step-num">1</div>
-        <div>
-          <h3>Create a mandate</h3>
-          <p><a href="signup.html">Sign up free</a> for the demo and create a mandate: one agent, one allowed action (refund, payment, purchase, discount, email campaign or data export), a maximum amount, and an expiry. Least privilege by default — the smallest permission that does the job.</p>
-        </div>
-      </div>
-      <div class="card qs-step">
-        <div class="step-num">2</div>
-        <div>
-          <h3>Hand the agent its mandate token</h3>
-          <p>Each mandate gets a code like <span class="mono">MND-XXXXXX</span>. That token — not a shared API key — is what the agent presents when it wants to act. Revoking it later kills only that agent's permission, nothing else.</p>
-        </div>
-      </div>
-      <div class="card qs-step">
-        <div class="step-num">3</div>
-        <div>
-          <h3>Verify before acting</h3>
-          <p>Right before the agent performs the action, send one verify call with the mandate token, the action and the amount. Copy-ready examples for JavaScript, Python and cURL are below.</p>
-        </div>
-      </div>
-      <div class="card qs-step">
-        <div class="step-num">4</div>
-        <div>
-          <h3>Act only on ALLOWED</h3>
-          <p>If the verdict is <strong>ALLOWED</strong>, proceed. If it is <strong>BLOCKED</strong> — over the limit, expired, revoked, wrong action, unknown token — stop and surface the returned reason. Unknown tokens are always blocked.</p>
-        </div>
-      </div>
-      <div class="card qs-step">
-        <div class="step-num">5</div>
-        <div>
-          <h3>Revoke anytime, audit everything</h3>
-          <p>Revoke a mandate from the dashboard and the very next check comes back BLOCKED. Every verification, allowed or blocked, lands in the audit log with its reason — proof later, not just a prompt you hope was followed.</p>
-        </div>
-      </div>
-    </div>
-
-    <h2 class="dev-h2">Verify call — examples</h2>
-    <p class="dev-sub">Planned REST design: <span class="mono">POST /v1/verify</span> with your API key in the <span class="mono">Authorization</span> header and the agent's mandate token in the body. Keys below are fake placeholders (<span class="mono">mc_test_xxxx</span>) — never put a real key in client-side code.</p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="lang">JavaScript</span><span class="file">verify.js — Node 18+, no SDK needed</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code>// Planned API — preview of the REST design, not a live endpoint yet.
-const res = await fetch("https://api.mandatecheck.example/v1/verify", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer mc_test_xxxx", // placeholder key
-    "Content-Type": "application/json"
+        <div class="card" id="curl">
+          <h2>cURL</h2>
+          <h3>1 · Create a mandate</h3>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl -X POST https://mandatecheck-nine.vercel.app/api/mandates \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;agent&quot;:&quot;ShoppingBot&quot;,&quot;action&quot;:&quot;payment&quot;,&quot;maxAmount&quot;:500,&quot;currency&quot;:&quot;INR&quot;,&quot;expiryHours&quot;:24}&#x27;</code></pre></div>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — 201</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 201 Created
+{
+  &quot;token&quot;: &quot;eyJhZ2VudCI6...&lt;payload&gt;.&lt;hmac-signature&gt;&quot;,
+  &quot;mandate&quot;: {
+    &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+    &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;,
+    &quot;iat&quot;: 1798050199, &quot;exp&quot;: 1798136599,
+    &quot;nonce&quot;: &quot;blE9Esg647wdbpmW&quot;
   },
+  &quot;expiresAt&quot;: &quot;2026-12-24T18:23:19.000Z&quot;,
+  &quot;stored&quot;: true,
+  &quot;storage&quot;: &quot;cloudflare-kv&quot;
+}</code></pre></div>
+          <h3>2 · Verify before acting</h3>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl -X POST https://mandatecheck-nine.vercel.app/api/verify \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;token&quot;:&quot;&lt;token from step 1&gt;&quot;,&quot;action&quot;:&quot;payment&quot;,&quot;amount&quot;:350,&quot;currency&quot;:&quot;INR&quot;}&#x27;</code></pre></div>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — 200 ALLOWED</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 200 OK
+{
+  &quot;verdict&quot;: &quot;ALLOWED&quot;,
+  &quot;code&quot;: &quot;within_mandate&quot;,
+  &quot;reason&quot;: &quot;ShoppingBot may perform \&quot;payment\&quot; up to 500 INR until 2026-12-24T18:23:19.000Z. This 350 INR action is within scope.&quot;,
+  &quot;registry&quot;: &quot;checked&quot;,
+  &quot;mandate&quot;: { &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+               &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;,
+               &quot;expiresAt&quot;: &quot;2026-12-24T18:23:19.000Z&quot; }
+}</code></pre></div>
+          <h3>3 · See it in the audit log</h3>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL + Response — 200</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl &quot;https://mandatecheck-nine.vercel.app/api/audit?limit=2&quot;
+
+HTTP/1.1 200 OK
+{
+  &quot;entries&quot;: [
+    { &quot;time&quot;: &quot;2026-12-23T18:23:20.000Z&quot;, &quot;event&quot;: &quot;verify&quot;,
+      &quot;verdict&quot;: &quot;ALLOWED&quot;, &quot;code&quot;: &quot;within_mandate&quot;,
+      &quot;nonce&quot;: &quot;blE9Esg6&quot;, &quot;action&quot;: &quot;payment&quot;,
+      &quot;amount&quot;: 350, &quot;currency&quot;: &quot;INR&quot; },
+    { &quot;time&quot;: &quot;2026-12-23T18:23:19.000Z&quot;, &quot;event&quot;: &quot;mandate_created&quot;,
+      &quot;nonce&quot;: &quot;blE9Esg6&quot;, &quot;agent&quot;: &quot;ShoppingBot&quot;,
+      &quot;action&quot;: &quot;payment&quot;, &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot; }
+  ],
+  &quot;count&quot;: 2
+}</code></pre></div>
+        </div>
+
+        <div class="card" id="javascript">
+          <h2>JavaScript</h2>
+          <p>Works in Node 18+ and the browser (CORS is open) — no dependencies, just <code>fetch</code>.</p>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">JavaScript — create + verify</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>const BASE = &quot;https://mandatecheck-nine.vercel.app&quot;;
+
+// 1. Owner issues a mandate -&gt; signed token
+const created = await fetch(BASE + &quot;/api/mandates&quot;, {
+  method: &quot;POST&quot;,
+  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
   body: JSON.stringify({
-    mandate_token: "MND-XXXXXX",  // the agent's mandate code
-    action: "refund",             // refund | payment | purchase |
-                                  // discount | email | data_export
-    amount: 349                   // amount in INR for this one action
+    agent: &quot;ShoppingBot&quot;, action: &quot;payment&quot;,
+    maxAmount: 500, currency: &quot;INR&quot;, expiryHours: 24
   })
-});
+}).then(r =&gt; r.json());
 
-const verdict = await res.json();
-if (verdict.status === "ALLOWED") {
-  // Safe to let the agent issue the refund.
+// 2. Before the agent pays, verify. Fail closed.
+const check = await fetch(BASE + &quot;/api/verify&quot;, {
+  method: &quot;POST&quot;,
+  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+  body: JSON.stringify({
+    token: created.token, action: &quot;payment&quot;,
+    amount: 350, currency: &quot;INR&quot;
+  })
+}).then(r =&gt; r.json());
+
+if (check.verdict === &quot;ALLOWED&quot;) {
+  await pay(350);              // your payment code
 } else {
-  // BLOCKED — stop, and log verdict.reason.
-  console.warn("Blocked:", verdict.reason);
-}</code></pre>
-    </div>
+  console.warn(&quot;Blocked:&quot;, check.code, check.reason);
+}</code></pre></div>
+        </div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="lang">Python</span><span class="file">verify.py — requests</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code># Planned API — preview of the REST design, not a live endpoint yet.
-import requests
+        <div class="card" id="python">
+          <h2>Python</h2>
+          <p>Uses <code>requests</code> (<code>pip install requests</code>); the same shape works with <code>httpx</code> or stdlib <code>urllib</code>.</p>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Python — create + verify</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>import requests
 
-resp = requests.post(
-    "https://api.mandatecheck.example/v1/verify",
-    headers={"Authorization": "Bearer mc_test_xxxx"},  # placeholder key
-    json={
-        "mandate_token": "MND-XXXXXX",  # the agent's mandate code
-        "action": "refund",
-        "amount": 349,                  # amount in INR for this one action
-    },
-    timeout=5,
-)
-verdict = resp.json()
+BASE = &quot;https://mandatecheck-nine.vercel.app&quot;
 
-if verdict["status"] == "ALLOWED":
-    pass  # Safe to let the agent issue the refund.
+# 1. Owner issues a mandate -&gt; signed token
+created = requests.post(BASE + &quot;/api/mandates&quot;, json={
+    &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+    &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;, &quot;expiryHours&quot;: 24,
+}, timeout=10).json()
+
+# 2. Before the agent pays, verify. Fail closed.
+check = requests.post(BASE + &quot;/api/verify&quot;, json={
+    &quot;token&quot;: created[&quot;token&quot;], &quot;action&quot;: &quot;payment&quot;,
+    &quot;amount&quot;: 350, &quot;currency&quot;: &quot;INR&quot;,
+}, timeout=10).json()
+
+if check[&quot;verdict&quot;] == &quot;ALLOWED&quot;:
+    pay(350)                   # your payment code
 else:
-    # BLOCKED — stop, and log verdict["reason"].
-    print("Blocked:", verdict["reason"])</code></pre>
-    </div>
+    print(&quot;Blocked:&quot;, check[&quot;code&quot;], check[&quot;reason&quot;])</code></pre></div>
+        </div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="lang">cURL</span><span class="file">terminal</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code># Planned API — preview of the REST design, not a live endpoint yet.
-curl -X POST https://api.mandatecheck.example/v1/verify \
-  -H "Authorization: Bearer mc_test_xxxx" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mandate_token": "MND-XXXXXX",
-    "action": "refund",
-    "amount": 349
-  }'</code></pre>
-    </div>
+        <div class="card" id="pattern">
+          <h2>The fail-closed pattern</h2>
+          <p>The verify call is a gate, not a log line. Wire it so the dangerous action is <em>unreachable</em> without an ALLOWED verdict:</p>
+          <ul>
+            <li><strong>Verify with final values</strong> — the real amount and action, at the moment of acting.</li>
+            <li><strong>Default deny:</strong> BLOCKED, HTTP error, timeout, malformed JSON — all mean do not act. Only an explicit <code>verdict === "ALLOWED"</code> proceeds.</li>
+            <li><strong>Short, tight mandates:</strong> one action, smallest cap, expiry in hours not months. Re-issue instead of widening.</li>
+            <li><strong>Enforce server-side:</strong> browser calls are fine for demos; the gate that protects money belongs in your backend, where the agent can't skip it.</li>
+            <li><strong>Surface the reason:</strong> show <code>check.reason</code> to the human owner — "900 INR exceeds the mandate limit of 500 INR" beats a silent failure.</li>
+          </ul>
+        </div>
 
-    <h2 class="dev-h2">What comes back</h2>
-    <p class="dev-sub">One shape for both outcomes, so your agent code has exactly one branch to get right. The reason is written for humans — show it in your logs and admin UI as-is.</p>
+        <div class="card" id="handling">
+          <h2>Handling verdicts &amp; errors</h2>
+          <p>A BLOCKED verdict is HTTP 200 with <code>verdict: "BLOCKED"</code> and a <code>code</code> (<code>over_limit</code>, <code>expired</code>, <code>action_mismatch</code>, <code>currency_mismatch</code>, <code>revoked</code>, <code>bad_signature</code>…). Real errors use HTTP status + <code>{"error", "message"}</code> — full tables in the <a href="api.html#verdict-codes">API reference</a>.</p>
+          <h3>Rate limits &amp; retries</h3>
+          
+<div class="tbl-wrap"><table>
+<tr><th>Endpoint</th><th>Limit (per IP)</th><th>On limit</th></tr>
+<tr><td><span class="method method-post">POST</span> <code>/api/mandates</code></td><td><strong>30 / minute</strong></td><td rowspan="2">HTTP <code>429</code>, <code>{"error":"rate_limited"}</code>, header <code>Retry-After: 60</code></td></tr>
+<tr><td><span class="method method-post">POST</span> <code>/api/verify</code></td><td><strong>120 / minute</strong></td></tr>
+<tr><td><span class="method method-get">GET</span> <code>/api/health</code> · <code>/api/audit</code></td><td>No enforced limit</td><td>Be polite — cache health checks, poll audit sparingly.</td></tr>
+</table></div>
+          <p style="margin-top:12px">On <code>429</code>, honor <code>Retry-After: 60</code>. On network errors, retry verify <em>once</em> after a short backoff — and if it still fails, stay blocked. Never retry-loop a payment past a failed gate.</p>
+        </div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="lang">Response · ALLOWED</span><span class="file">200 OK</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code>{
-  "status": "ALLOWED",
-  "reason": "SupportBot may issue refund up to ₹500 until 31 Dec 2026. This ₹349 action is within scope.",
-  "mandate_token": "MND-XXXXXX",
-  "action": "refund",
-  "amount": 349,
-  "checked_at": "2026-12-23T17:57:03+05:30"
-}</code></pre>
-    </div>
+        <div class="card" id="testing">
+          <h2>Testing checklist</h2>
+          <ul>
+            <li>✅ Amount inside the cap → <code>ALLOWED / within_mandate</code></li>
+            <li>✅ Amount above the cap → <code>BLOCKED / over_limit</code></li>
+            <li>✅ Wrong action (e.g. <code>refund</code> on a <code>payment</code> mandate) → <code>BLOCKED / action_mismatch</code></li>
+            <li>✅ Edit one character of the token → <code>BLOCKED / bad_signature</code></li>
+            <li>✅ <code>expiryHours: 0.001</code>, wait ~4s, verify → <code>BLOCKED / expired</code></li>
+            <li>✅ Both verdicts appear in <code>GET /api/audit</code></li>
+          </ul>
+          <div class="flex mt"><a class="btn btn-primary" href="api.html">API reference →</a><a class="btn" href="dashboard.html">Try it in the dashboard</a><a class="btn" href="docs.html">Docs</a></div>
+        </div>
 
-    <div class="code-card">
-      <div class="code-head"><span class="lang">Response · BLOCKED</span><span class="file">200 OK — a blocked check is still a successful check</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code>{
-  "status": "BLOCKED",
-  "reason": "₹2,000 exceeds the mandate limit of ₹500 per action.",
-  "mandate_token": "MND-XXXXXX",
-  "action": "refund",
-  "amount": 2000,
-  "checked_at": "2026-12-23T17:57:03+05:30"
-}</code></pre>
-    </div>
-
-    <h2 class="dev-h2">Webhooks <span class="badge badge-demo">PLANNED</span></h2>
-    <p class="dev-sub">Planned alongside the hosted API: MandateCheck will POST an event to your endpoint whenever a check is blocked, a mandate is revoked, or one is about to expire — so a human hears about it without polling the audit log. Payload design preview below; signing-secret verification is part of the design, not live yet.</p>
-
-    <div class="code-card">
-      <div class="code-head"><span class="lang">Webhook payload</span><span class="file">POST to your endpoint · verification.blocked</span><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
-      <pre><code>{
-  "event": "verification.blocked",
-  "id": "evt_xxxx",               // placeholder event id
-  "created_at": "2026-12-23T17:57:03+05:30",
-  "data": {
-    "mandate_token": "MND-XXXXXX",
-    "agent": "SupportBot",
-    "action": "refund",
-    "amount": 2000,
-    "status": "BLOCKED",
-    "reason": "₹2,000 exceeds the mandate limit of ₹500 per action."
-  }
-}</code></pre>
-    </div>
-
-    <h2 class="dev-h2">Keep reading</h2>
-    <div class="grid2">
-      <div class="card">
-        <div class="icon">📚</div>
-        <h3>Documentation</h3>
-        <p>Concepts, mandate lifecycle, expiry and revoke rules, and how the audit log works.</p>
-        <div class="flex mt"><a class="btn btn-sm" href="docs.html">Read the docs →</a></div>
       </div>
-      <div class="card">
-        <div class="icon">🔌</div>
-        <h3>API reference</h3>
-        <p>The planned REST endpoints, request and response fields, and error shapes in full.</p>
-        <div class="flex mt"><a class="btn btn-sm" href="api.html">API reference →</a></div>
-      </div>
-    </div>
-
-    <div class="final-cta mt" style="margin-top:44px">
-      <h2>Try the model in the demo first</h2>
-      <p>Create a mandate, run the verifier against it, revoke it and watch the next check flip to BLOCKED — two minutes, in your browser, no card.</p>
-      <a class="btn" href="signup.html">Sign up free →</a>
     </div>
   </div></section>
 </main>
@@ -240,64 +230,58 @@ curl -X POST https://api.mandatecheck.example/v1/verify \
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>Permission checks for AI agents. Signed-token API live at <span class="mono">/api</span> — create a mandate, verify before the agent acts, audit every verdict.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="developers.html">Developers</a>
-      <a href="docs.html">Docs</a>
-      <a href="api.html">API reference</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="index.html#features">Features</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a><a href="use-cases.html">Use Cases</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+      <a href="about.html">About</a><a href="contact.html">Contact</a><a href="index.html#how">How it works</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Signed-token API live — SDKs and paid plans are planned, not live yet.</span>
+    <span><span class="dot" style="display:inline-block;vertical-align:middle"></span> API live · v1.0.0 · <a href="status.html">Status</a></span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
 <script>
-function copyCode(btn) {
-  var card = btn.closest(".code-card");
-  var code = card ? card.querySelector("code") : null;
-  if (!code) return;
-  var text = code.innerText;
-  function done() {
-    var old = btn.textContent;
-    btn.textContent = "Copied ✓";
-    if (typeof toast === "function") toast("Code copied to clipboard.");
-    setTimeout(function () { btn.textContent = old; }, 1800);
-  }
-  function fallback() {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); done(); }
-    catch (e) { if (typeof toast === "function") toast("Copy failed — select the code manually."); }
-    document.body.removeChild(ta);
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done, fallback);
-  } else {
-    fallback();
-  }
+// Copy buttons on every code block
+document.querySelectorAll('.codeblock').forEach(function(block){
+  var btn = block.querySelector('.copy-btn');
+  btn.addEventListener('click', function(){
+    var text = block.querySelector('code').innerText;
+    function done(){ btn.textContent = 'Copied ✓'; btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+      document.body.removeChild(ta); }
+  });
+});
+// Sidebar scrollspy
+var sideLinks = Array.prototype.slice.call(document.querySelectorAll('.doc-side a[href^="#"]'));
+if ('IntersectionObserver' in window && sideLinks.length) {
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        sideLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+      }
+    });
+  }, { rootMargin: '-90px 0px -65% 0px' });
+  sideLinks.forEach(function(a){ var el = document.getElementById(a.getAttribute('href').slice(1)); if (el) spy.observe(el); });
 }
 </script>
 </body>
