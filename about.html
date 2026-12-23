@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — MandateCheck</title>
+<meta name="description" content="About MandateCheck: an idea-stage demo building scoped, expiring, revocable permission mandates for AI agents.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html" class="on">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:820px">
+    <div class="sec-tag">About</div>
+    <h1 class="sec-title">Permission for agents, made visible</h1>
+    <p class="sec-sub">MandateCheck is an early, idea-stage product. This page says exactly where it stands — no inflated claims.</p>
+    <div class="card prose">
+      <h2>Why we are building this</h2>
+      <p>AI agents are starting to do real work: issuing refunds, placing orders, sending campaigns, exporting data. But the permission behind that work is usually just an API key and a sentence in a prompt — "only refunds under ₹500". Nothing enforces that sentence, nothing proves it later, and revoking it means rotating keys and breaking everything that shared them.</p>
+      <p>MandateCheck turns that sentence into a mandate: one agent, one allowed action, a maximum amount, and an expiry. Before the agent acts, one check returns <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason, and every check is written to an audit log.</p>
+      <h2>Where the product stands today</h2>
+      <ul>
+        <li><strong>Working demo, in your browser.</strong> Signup, dashboard, mandate creation, verification, revoke and audit log all work today — locally, using your browser's storage. No server, no data leaves your device.</li>
+        <li><strong>Idea / validation stage.</strong> There is no hosted API yet, no paying customers, and no revenue. We would rather say that plainly than dress it up.</li>
+        <li><strong>Planned next:</strong> a hosted verification API (the Team tier on the <a href="pricing.html">pricing page</a>) so checks happen server-side, where an agent cannot bypass them — plus webhooks and shared audit logs.</li>
+      </ul>
+      <h2>How we work</h2>
+      <ul>
+        <li><strong>Honest by default.</strong> Demo data is labeled DEMO. Planned features are labeled planned. Prices that cannot be bought yet say so.</li>
+        <li><strong>Least privilege.</strong> A mandate is the smallest permission that does the job, and it expires on schedule instead of living forever.</li>
+        <li><strong>Proof over promises.</strong> Every verification — allowed or blocked — leaves an audit record with its reason.</li>
+      </ul>
+      <h2>Try it, then tell us what is missing</h2>
+      <p>Create a free demo account, make a mandate, and run the verifier against it. If the model fits how your agents work — or if it clearly does not — we want to hear it on the <a href="contact.html">contact page</a>.</p>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="contact.html">Contact us</a></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Demo build: everything runs locally in your browser — no data leaves this device.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
