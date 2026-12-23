@@ -4,50 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Documentation — MandateCheck</title>
-<meta name="description" content="MandateCheck developer documentation: getting started with the browser demo, mandate, token, verify and audit concepts, integration flow, error handling and planned rate limits.">
+<meta name="description" content="MandateCheck documentation: 5-minute quickstart for the live signed-token API — create a mandate, verify before your AI agent acts, read the audit log. Concepts, verdict codes, errors and rate limits.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Documentation — MandateCheck">
-<meta property="og:description" content="MandateCheck developer documentation: getting started with the browser demo, mandate, token, verify and audit concepts, integration flow, error handling and planned rate limits.">
+<meta property="og:description" content="MandateCheck documentation: 5-minute quickstart for the live signed-token API — create a mandate, verify before your AI agent acts, read the audit log. Concepts, verdict codes, errors and rate limits.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/docs.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
-<style>
-.nav-links{gap:16px;font-size:.88rem}
-.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}
-.doc-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start;text-align:left}
-.doc-side{position:sticky;top:96px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 28px rgba(60,40,10,.06)}
-.doc-side h4{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px}
-.doc-side h4:first-child{margin-top:0}
-.doc-side a{display:block;padding:7px 10px;border-radius:10px;color:var(--muted);font-weight:600;font-size:.92rem}
-.doc-side a:hover{background:var(--lilac);color:var(--violet)}
-.doc-main{min-width:0}
-.doc-main .card{margin-bottom:18px;scroll-margin-top:96px}
-.doc-main h2{font-size:1.35rem;letter-spacing:-.02em;margin-bottom:10px}
-.doc-main h3{font-size:1.02rem;margin:20px 0 6px}
-.doc-main p{color:var(--muted);font-size:.96rem;margin-bottom:12px}
-.doc-main ul,.doc-main ol{margin:0 0 14px 20px;color:var(--muted);font-size:.96rem}
-.doc-main li{margin-bottom:7px}
-.doc-main strong{color:var(--ink)}
-pre{background:#141210;color:#f5efe3;border-radius:18px;padding:18px;overflow-x:auto;font-size:.86rem;line-height:1.55;margin:12px 0 16px}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
-p code,li code,td code{background:var(--lilac);color:#5b21b6;border-radius:6px;padding:1px 6px;word-break:break-word}
-.callout{border-radius:18px;padding:16px 18px;font-size:.93rem;margin:14px 0}
-.callout-demo{background:var(--amber-bg);border:1px solid #fde68a;color:#92400e}
-.callout-violet{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1px solid #ddd6fe;color:#4c1d95}
-.callout strong{color:inherit}
-.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
-.concept{background:var(--cream);border:1px solid #f1e9da;border-radius:18px;padding:18px}
-.concept .icon{width:42px;height:42px;border-radius:13px;font-size:1.15rem;margin-bottom:12px}
-.concept p{font-size:.9rem;margin-bottom:0}
-.flow-step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #f3ecdd}
-.flow-step:last-child{border-bottom:none}
-.flow-step .step-num{flex-shrink:0;margin-bottom:0}
-.flow-step p{margin-bottom:0}
-@media(max-width:900px){.doc-layout{grid-template-columns:1fr}.doc-side{position:static}.concept-grid{grid-template-columns:1fr}}
+<style>.nav-links{gap:16px;font-size:.88rem}.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}
 @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.foot-grid{grid-template-columns:1fr}pre{font-size:.78rem;padding:14px}.doc-main .card{padding:22px 18px}}
-</style>
+@media(max-width:520px){.foot-grid{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="glow"></div>
@@ -71,197 +38,229 @@ p code,li code,td code{background:var(--lilac);color:#5b21b6;border-radius:6px;p
 </div></nav>
 
 <main>
-  <section class="page-hero"><div class="wrap">
+  <section class="doc-hero"><div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span aria-current="page">Docs</span></nav>
     <div class="sec-tag">Documentation</div>
     <h1 class="sec-title">Mandates, verification &amp; audit — explained</h1>
-    <p class="sec-sub">How MandateCheck works today in the browser demo, and how the planned hosted API will fit into your agent's flow.</p>
-    <div class="flex" style="justify-content:center;margin-bottom:36px">
-      <a class="btn btn-primary" href="dashboard.html">Open the demo dashboard →</a>
-      <a class="btn" href="api.html">API reference</a>
-    </div>
-
+    <p class="sec-sub">The live MandateCheck API in one page: issue a signed mandate, verify before your agent acts, and audit every verdict. First check running in 5 minutes.</p>
     <div class="doc-layout">
-      <aside class="doc-side" aria-label="Documentation contents">
+      <aside class="doc-side" aria-label="Docs contents">
         <h4>Start</h4>
-        <a href="#getting-started">Getting started</a>
-        <a href="#status">What is live today</a>
+        <a href="#quickstart">Quickstart (5 minutes)</a>
+        <a href="#status">What is live</a>
         <h4>Concepts</h4>
         <a href="#concepts">Mandate · Token · Verify · Audit</a>
-        <a href="#actions">Action types</a>
-        <a href="#verdicts">Verdicts &amp; reasons</a>
+        <a href="#verdicts">Verdicts &amp; codes</a>
         <h4>Build</h4>
         <a href="#integration">Integration flow</a>
         <a href="#errors">Error handling</a>
-        <a href="#rate-limits">Rate limits (planned)</a>
+        <a href="#rate-limits">Rate limits</a>
         <a href="#security">Security notes</a>
+        <h4>Reference</h4>
+        <a href="api.html">API reference →</a>
+        <a href="developers.html">Developers →</a>
       </aside>
-
       <div class="doc-main">
-        <div class="card" id="getting-started">
-          <span class="badge badge-demo">DEMO</span>
-          <h2 style="margin-top:12px">Getting started</h2>
-          <p>The fastest way to understand MandateCheck is to run one check yourself. The demo is free, needs no card, and runs entirely in your browser.</p>
-          <div class="flow-step"><div class="step-num">1</div><div><h3 style="margin-top:4px">Create a free demo account</h3><p><a href="signup.html">Sign up</a> with a name, email and password. In this build the account is stored only in your browser's local storage — there is no server account. Mandate create/verify send only the mandate fields to the live API.</p></div></div>
-          <div class="flow-step"><div class="step-num">2</div><div><h3 style="margin-top:4px">Open the dashboard</h3><p>The <a href="dashboard.html">dashboard</a> is the working simulator: mandate creation, the verifier, revoke controls and the audit log. Sample records are labeled <strong>DEMO</strong> (for example <code>MND-DEMO01</code>, a ₹500 refund mandate).</p></div></div>
-          <div class="flow-step"><div class="step-num">3</div><div><h3 style="margin-top:4px">Create a mandate</h3><p>Name the agent, pick the one action it may perform, set a maximum amount per action, and choose an expiry. You get a mandate code like <code>MND-XXXXXX</code>.</p></div></div>
-          <div class="flow-step"><div class="step-num">4</div><div><h3 style="margin-top:4px">Verify before the agent acts</h3><p>Enter the code, the action and the amount in the verifier. Try an amount inside the limit (expect <strong>ALLOWED</strong>), then one above it (expect <strong>BLOCKED</strong> with the exact reason).</p></div></div>
-          <div class="flow-step"><div class="step-num">5</div><div><h3 style="margin-top:4px">Revoke and check the audit log</h3><p>Revoke the mandate and verify again — the next check is BLOCKED. Every check you ran is in the audit log, and the log can be exported as JSON from the dashboard.</p></div></div>
+
+        <div class="card" id="quickstart">
+          <span class="badge badge-live">● API LIVE</span>
+          <h2 style="margin-top:12px">Quickstart — first verified check in 5 minutes</h2>
+          <p>No signup, no API key, no SDK. The API is plain HTTPS + JSON at <code>https://mandatecheck-nine.vercel.app/api</code>. Two calls: issue a mandate, then verify before the agent acts.</p>
+          <div class="flow-step"><div class="step-num">1</div><div>
+            <h3 style="margin-top:4px">Create a mandate</h3>
+            <p>The owner says what the agent may do: one action, a per-action amount cap, a currency, an expiry. You get back an HMAC-SHA256 signed token.</p>
+            <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL — create mandate</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl -X POST https://mandatecheck-nine.vercel.app/api/mandates \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;agent&quot;:&quot;ShoppingBot&quot;,&quot;action&quot;:&quot;payment&quot;,&quot;maxAmount&quot;:500,&quot;currency&quot;:&quot;INR&quot;,&quot;expiryHours&quot;:24}&#x27;</code></pre></div>
+            <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — 201</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 201 Created
+{
+  &quot;token&quot;: &quot;eyJhZ2VudCI6...&lt;payload&gt;.&lt;hmac-signature&gt;&quot;,
+  &quot;mandate&quot;: {
+    &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+    &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;,
+    &quot;iat&quot;: 1798050199, &quot;exp&quot;: 1798136599,
+    &quot;nonce&quot;: &quot;blE9Esg647wdbpmW&quot;
+  },
+  &quot;expiresAt&quot;: &quot;2026-12-24T18:23:19.000Z&quot;,
+  &quot;stored&quot;: true,
+  &quot;storage&quot;: &quot;cloudflare-kv&quot;
+}</code></pre></div>
+          </div></div>
+          <div class="flow-step"><div class="step-num">2</div><div>
+            <h3 style="margin-top:4px">Verify before the agent acts</h3>
+            <p>Hand the token to your agent. Right before the irreversible step, call verify with the real action and amount.</p>
+            <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL — verify</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl -X POST https://mandatecheck-nine.vercel.app/api/verify \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;token&quot;:&quot;&lt;token from step 1&gt;&quot;,&quot;action&quot;:&quot;payment&quot;,&quot;amount&quot;:350,&quot;currency&quot;:&quot;INR&quot;}&#x27;</code></pre></div>
+            <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — ALLOWED</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 200 OK
+{
+  &quot;verdict&quot;: &quot;ALLOWED&quot;,
+  &quot;code&quot;: &quot;within_mandate&quot;,
+  &quot;reason&quot;: &quot;ShoppingBot may perform \&quot;payment\&quot; up to 500 INR until 2026-12-24T18:23:19.000Z. This 350 INR action is within scope.&quot;,
+  &quot;registry&quot;: &quot;checked&quot;,
+  &quot;mandate&quot;: { &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+               &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;,
+               &quot;expiresAt&quot;: &quot;2026-12-24T18:23:19.000Z&quot; }
+}</code></pre></div>
+          </div></div>
+          <div class="flow-step"><div class="step-num">3</div><div>
+            <h3 style="margin-top:4px">Try to break it</h3>
+            <p>Same token, amount <code>900</code> — over the ₹500 cap. A blocked verdict is still HTTP 200; branch on <code>verdict</code>, not the status code.</p>
+            <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — BLOCKED</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 200 OK        &lt;- a BLOCKED verdict is still HTTP 200
+{
+  &quot;verdict&quot;: &quot;BLOCKED&quot;,
+  &quot;code&quot;: &quot;over_limit&quot;,
+  &quot;reason&quot;: &quot;900 INR exceeds the mandate limit of 500 INR per action.&quot;,
+  &quot;registry&quot;: &quot;checked&quot;,
+  &quot;mandate&quot;: { &quot;agent&quot;: &quot;ShoppingBot&quot;, &quot;action&quot;: &quot;payment&quot;,
+               &quot;maxAmount&quot;: 500, &quot;currency&quot;: &quot;INR&quot;,
+               &quot;expiresAt&quot;: &quot;2026-12-24T18:23:19.000Z&quot; }
+}</code></pre></div>
+            <p>Prefer a UI? The <a href="dashboard.html">dashboard</a> runs these exact calls. Full endpoint detail is in the <a href="api.html">API reference</a>; copy-paste JS/Python is on the <a href="developers.html">developers page</a>.</p>
+          </div></div>
         </div>
 
         <div class="card" id="status">
-          <h2>What is live today — honestly</h2>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Piece</th><th>Status</th><th>Notes</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Browser demo</strong> (signup, dashboard, mandates, verify, revoke, audit)</td><td><span class="badge badge-live">WORKING</span></td><td>Runs locally in your browser. Data stays on your device.</td></tr>
-              <tr><td><strong>Hosted verification API</strong> (<code>/v1/…</code>)</td><td><span class="badge badge-demo">DESIGN STAGE</span></td><td>Endpoints are specified in the <a href="api.html">API reference</a> but there is no live server to call yet.</td></tr>
-              <tr><td><strong>SDKs, webhooks, shared team audit</strong></td><td><span class="badge badge-expired">PLANNED</span></td><td>On the roadmap after the hosted API. Not available today.</td></tr>
-              <tr><td><strong>Paid plans</strong></td><td><span class="badge badge-expired">PLANNED</span></td><td>See <a href="pricing.html">pricing</a> — planned tiers are labeled as such and cannot be bought yet.</td></tr>
-            </tbody>
-          </table></div>
-          <div class="callout callout-demo"><strong>Why say this so plainly?</strong> A permission product that exaggerates its own state would be a bad joke. Demo data is labeled DEMO, planned features are labeled planned, and this page will be updated when the hosted API actually ships.</div>
+          <h2>What is live</h2>
+          <div class="callout callout-live"><strong>Live now (v1.0.0):</strong> <code>GET /api/health</code>, <code>POST /api/mandates</code>, <code>POST /api/verify</code> and <code>GET /api/audit</code> — signed tokens, registry-backed revocation checks and an audit log on Cloudflare KV. Check it yourself:</div>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">cURL — health</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>curl https://mandatecheck-nine.vercel.app/api/health</code></pre></div>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — 200</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 200 OK
+{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;service&quot;: &quot;mandatecheck&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;time&quot;: &quot;2026-12-23T18:23:12.314Z&quot;,
+  &quot;storage&quot;: &quot;cloudflare-kv&quot;,
+  &quot;endpoints&quot;: {
+    &quot;health&quot;: &quot;GET /api/health&quot;,
+    &quot;createMandate&quot;: &quot;POST /api/mandates&quot;,
+    &quot;verify&quot;: &quot;POST /api/verify&quot;,
+    &quot;audit&quot;: &quot;GET /api/audit&quot;
+  }
+}</code></pre></div>
+          <p><code>storage: "cloudflare-kv"</code> means mandates are registered (revocation + audit active). Token signature verification is stateless and works regardless.</p>
         </div>
 
         <div class="card" id="concepts">
           <h2>Core concepts</h2>
-          <p>Four ideas carry the whole product. Everything else — dashboard, API, audit export — is built on these.</p>
           <div class="concept-grid">
-            <div class="concept"><div class="icon">📜</div><h3>Mandate</h3><p>A mandate is one explicit, scoped permission: <strong>one agent, one allowed action, a maximum amount per action, and an expiry time</strong>. "RefundBot may issue refunds up to ₹500 until Friday" is a mandate. Anything outside that sentence is not permitted. A mandate is always in one of three states: <strong>active</strong>, <strong>expired</strong>, or <strong>revoked</strong>.</p></div>
-            <div class="concept"><div class="icon">🎟️</div><h3>Token (mandate code)</h3><p>Creating a mandate issues a code like <code>MND-XXXXXX</code> — the token the agent presents when it wants to act. In today's browser demo the code is an identifier for the mandate record. In the planned hosted API, mandate creation and revocation will additionally require the <strong>owner's API key</strong>, kept server-side, so an agent holding a mandate code cannot mint or widen its own permissions.</p></div>
-            <div class="concept"><div class="icon">✅</div><h3>Verify</h3><p>Verification is the check that runs <strong>before</strong> the agent acts. It answers one question — may this agent do this action for this amount, right now? — with <strong>ALLOWED</strong> or <strong>BLOCKED</strong> plus the exact reason. Unknown codes are always blocked: the system fails closed, never open.</p></div>
-            <div class="concept"><div class="icon">🧾</div><h3>Audit log</h3><p>Every verification — allowed or blocked — is written to an append-only audit log with the time, mandate code, agent, action, amount, verdict and reason. The log is the proof of what an agent was permitted to do, and what it tried to do. Revoking a mandate never deletes its history.</p></div>
+            <div class="concept"><div class="icon">📜</div><h3 style="margin-top:0">Mandate</h3><p>One permission grant: <code>agent</code> + <code>action</code> + <code>maxAmount</code> per action + <code>currency</code> + expiry (<code>iat</code>/<code>exp</code>) + a random <code>nonce</code> that identifies it in the registry.</p></div>
+            <div class="concept"><div class="icon">🎟️</div><h3 style="margin-top:0">Signed token</h3><p><code>base64url(payload) + "." + base64url(HMAC-SHA256(payload))</code>. Anyone can read the payload; nobody can change a limit or expiry without breaking the signature.</p></div>
+            <div class="concept"><div class="icon">✅</div><h3 style="margin-top:0">Verify</h3><p>Server-side check, in order: token format → signature (timing-safe) → expiry → action → currency → amount → registry revocation. Returns <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with a machine-readable <code>code</code> and a human <code>reason</code>.</p></div>
+            <div class="concept"><div class="icon">🧾</div><h3 style="margin-top:0">Audit</h3><p>Every creation and verdict is logged (time, event, verdict, code, short nonce, action, amount, currency) and readable via <code>GET /api/audit</code>, newest first.</p></div>
           </div>
-          <h3>How the four fit together</h3>
-          <pre><code>Owner creates mandate ──► mandate code (token) issued
-                                  │
-Agent wants to act ──► VERIFY(code, action, amount)
-                                  │
-                    ┌─────────────┴─────────────┐
-                 ALLOWED                      BLOCKED
-              agent proceeds            agent must not act
-                    └─────────────┬─────────────┘
-                          audit log entry written
-                       (verdict + reason, always)</code></pre>
-        </div>
-
-        <div class="card" id="actions">
-          <h2>Action types</h2>
-          <p>A mandate permits exactly one action type. The demo (and the planned API) use these action identifiers:</p>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Action ID</th><th>Meaning</th><th>Typical amount</th></tr></thead>
-            <tbody>
-              <tr><td><code>refund</code></td><td>Issue a refund</td><td>Refund value</td></tr>
-              <tr><td><code>payment</code></td><td>Make a payment</td><td>Payment value</td></tr>
-              <tr><td><code>purchase</code></td><td>Purchase / place an order</td><td>Order total</td></tr>
-              <tr><td><code>discount</code></td><td>Give a discount</td><td>Discount value</td></tr>
-              <tr><td><code>email</code></td><td>Send an email campaign</td><td>Often 0 (no money moves)</td></tr>
-              <tr><td><code>data_export</code></td><td>Export data</td><td>Often 0 (no money moves)</td></tr>
-            </tbody>
-          </table></div>
-          <p style="margin-top:12px">For non-money actions, set the maximum amount to <code>0</code> — the mandate then controls <em>whether</em> and <em>until when</em> the agent may act, rather than how much it may spend. Amounts in the demo are in Indian rupees (₹); the planned API carries an explicit <code>currency</code> field so the limit is never ambiguous.</p>
+          <h3>Action names</h3>
+          <p><code>action</code> is your own lowercase slug matching <code>^[a-z0-9_-]{1,40}$</code> — <code>payment</code>, <code>refund</code>, <code>purchase</code>, <code>send_email</code>. One mandate covers exactly one action; issue separate mandates for separate powers.</p>
         </div>
 
         <div class="card" id="verdicts">
-          <h2>Verdicts &amp; reasons</h2>
-          <p>Verification checks run in a fixed order, and the first failure decides the reason. That makes every BLOCKED answer specific and debuggable:</p>
+          <h2>Verdicts &amp; codes</h2>
+          <p>Verify always answers HTTP 200 for a well-formed request — the decision is in <code>verdict</code>. Branch on <code>code</code> for logic, show <code>reason</code> to humans.</p>
           <div class="tbl-wrap"><table>
-            <thead><tr><th>#</th><th>Check</th><th>If it fails</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td>Does the mandate code exist?</td><td><strong>BLOCKED</strong> — unknown codes are always blocked.</td></tr>
-              <tr><td>2</td><td>Has the owner revoked it?</td><td><strong>BLOCKED</strong> — revoked by the owner.</td></tr>
-              <tr><td>3</td><td>Is it past its expiry?</td><td><strong>BLOCKED</strong> — expired; create a fresh mandate.</td></tr>
-              <tr><td>4</td><td>Does the action match the mandate?</td><td><strong>BLOCKED</strong> — wrong action for this mandate.</td></tr>
-              <tr><td>5</td><td>Is the amount within the limit?</td><td><strong>BLOCKED</strong> — amount exceeds the per-action limit.</td></tr>
-              <tr><td>—</td><td>All checks pass</td><td><strong>ALLOWED</strong> — within scope; proceed and log it.</td></tr>
-            </tbody>
+          <tr><th>code</th><th>verdict</th><th>Meaning</th></tr>
+          
+<tr><td><code>within_mandate</code></td><td><strong style="color:var(--green)">ALLOWED</strong></td><td>Signature valid, not expired, action + currency match, amount ≤ limit, not revoked.</td></tr>
+<tr><td><code>over_limit</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td><code>amount</code> exceeds the mandate's <code>maxAmount</code> per action.</td></tr>
+<tr><td><code>action_mismatch</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>The mandate allows a different action than the one requested.</td></tr>
+<tr><td><code>currency_mismatch</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>Requested currency differs from the mandate currency.</td></tr>
+<tr><td><code>expired</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>Now is past the mandate's <code>exp</code>.</td></tr>
+<tr><td><code>revoked</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>The mandate was revoked in the registry.</td></tr>
+<tr><td><code>bad_signature</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>HMAC check failed — token tampered with or not issued by MandateCheck.</td></tr>
+<tr><td><code>invalid_token</code> / <code>invalid_payload</code></td><td><strong style="color:var(--red)">BLOCKED</strong></td><td>Token is malformed or its payload fails validation.</td></tr>
           </table></div>
-          <div class="callout callout-violet"><strong>Design rule:</strong> a BLOCKED verdict is a normal, successful answer — not an error. Errors are reserved for malformed requests, bad credentials and server problems. See <a href="#errors">error handling</a> below and the reason codes in the <a href="api.html">API reference</a>.</div>
+          <p style="margin-top:12px">The response also carries <code>registry</code> (<code>"checked"</code> when the revocation registry answered) and a <code>mandate</code> summary — or <code>null</code> when the token itself is invalid.</p>
         </div>
 
         <div class="card" id="integration">
-          <span class="badge badge-demo">PLANNED API</span>
-          <h2 style="margin-top:12px">Step-by-step integration flow</h2>
-          <p>This is the intended /v1 integration. Today the same flow runs for real in the <a href="dashboard.html">dashboard</a> against the live signed-token API (POST /api/mandates, POST /api/verify).</p>
-          <div class="flow-step"><div class="step-num">1</div><div><h3 style="margin-top:4px">Owner creates a mandate</h3><p>Your backend (never the agent itself) calls <code>POST /v1/mandates</code> with the agent name, one action, a maximum amount and an expiry, authenticated with the owner's API key. Store the returned mandate code with the agent's configuration.</p></div></div>
-          <div class="flow-step"><div class="step-num">2</div><div><h3 style="margin-top:4px">Agent asks before acting</h3><p>Immediately before performing the real action — refund, payment, order — your code calls <code>POST /v1/verify</code> with the mandate code, the action and the amount. Verification must happen at action time, not when the task was planned, because a mandate may have expired or been revoked in between.</p></div></div>
-          <div class="flow-step"><div class="step-num">3</div><div><h3 style="margin-top:4px">Branch on the verdict</h3><p><strong>ALLOWED</strong> → perform the action, and keep the returned audit ID with your own records. <strong>BLOCKED</strong> → do not perform the action; surface the reason to the owner or queue it for human approval. Never retry a blocked action with a tweaked amount to "get under" the limit — that is exactly what the mandate exists to prevent.</p></div></div>
-          <div class="flow-step"><div class="step-num">4</div><div><h3 style="margin-top:4px">Handle expiry and revocation</h3><p>When a mandate expires, the owner issues a fresh one if the permission is still wanted — permissions should be re-granted deliberately, not silently extended. To stop an agent immediately, the owner revokes with <code>DELETE /v1/mandates/:id</code>; the very next verification returns BLOCKED.</p></div></div>
-          <div class="flow-step"><div class="step-num">5</div><div><h3 style="margin-top:4px">Review the audit log</h3><p>Read <code>GET /v1/audit</code> for reporting, dispute evidence, or alerting on blocked attempts. A spike in BLOCKED verdicts usually means a misconfigured agent — or one testing its boundaries.</p></div></div>
-          <h3>Minimal verify call (planned API)</h3>
-          <pre><code>// Pseudocode — the hosted API is in design stage.
-// Today, run this same check in the dashboard simulator.
-const res = await fetch("/v1/verify", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer &lt;owner_api_key&gt;",
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    mandate_code: "MND-DEMO01",
-    action: "refund",
-    amount: 350,
-    currency: "INR"
-  })
-});
-const verdict = await res.json();
+          <h2>Integration flow</h2>
+          <ol>
+            <li><strong>Issue</strong> a mandate when the owner grants permission — short expiry, tight cap, one action.</li>
+            <li><strong>Store the token</strong> with the agent's task. Treat it like a scoped credential: whoever holds it can act within its limits until expiry.</li>
+            <li><strong>Verify at action time</strong> with the final amount, immediately before the irreversible step — not an early estimate.</li>
+            <li><strong>Fail closed:</strong> proceed only on <code>verdict === "ALLOWED"</code>. BLOCKED, a network error, or a timeout all mean <em>do not act</em>.</li>
+            <li><strong>Read the audit log</strong> for support, disputes and anomaly checks.</li>
+          </ol>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">JavaScript — full flow</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>const BASE = &quot;https://mandatecheck-nine.vercel.app&quot;;
 
-if (verdict.verdict === "ALLOWED") {
-  await issueRefund(350);          // act only now
+// 1. Owner issues a mandate -&gt; signed token
+const created = await fetch(BASE + &quot;/api/mandates&quot;, {
+  method: &quot;POST&quot;,
+  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+  body: JSON.stringify({
+    agent: &quot;ShoppingBot&quot;, action: &quot;payment&quot;,
+    maxAmount: 500, currency: &quot;INR&quot;, expiryHours: 24
+  })
+}).then(r =&gt; r.json());
+
+// 2. Before the agent pays, verify. Fail closed.
+const check = await fetch(BASE + &quot;/api/verify&quot;, {
+  method: &quot;POST&quot;,
+  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+  body: JSON.stringify({
+    token: created.token, action: &quot;payment&quot;,
+    amount: 350, currency: &quot;INR&quot;
+  })
+}).then(r =&gt; r.json());
+
+if (check.verdict === &quot;ALLOWED&quot;) {
+  await pay(350);              // your payment code
 } else {
-  alertOwner(verdict.reason);      // BLOCKED: do not act
-}</code></pre>
+  console.warn(&quot;Blocked:&quot;, check.code, check.reason);
+}</code></pre></div>
         </div>
 
         <div class="card" id="errors">
           <h2>Error handling</h2>
-          <p>Keep two categories separate in your code:</p>
-          <h3>1. Verdicts (not errors)</h3>
-          <p>A completed check returns HTTP <code>200</code> with <code>verdict: "ALLOWED"</code> or <code>verdict: "BLOCKED"</code> and a machine-readable <code>reason_code</code> (<code>within_scope</code>, <code>over_limit</code>, <code>expired</code>, <code>revoked</code>, <code>action_mismatch</code>, <code>mandate_not_found</code>). BLOCKED is the system working as designed — handle it as a business outcome, not an exception.</p>
-          <h3>2. Request errors</h3>
+          <p>Errors are JSON: <code>{"error": "&lt;code&gt;", "message": "&lt;human readable&gt;"}</code>. Example — creating a mandate with an empty agent:</p>
+          <div class="codeblock"><div class="codeblock-head"><span class="lang">Response — 400</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code>HTTP/1.1 400 Bad Request
+{
+  &quot;error&quot;: &quot;invalid_agent&quot;,
+  &quot;message&quot;: &quot;agent must be a string of 1-80 characters.&quot;
+}</code></pre></div>
           <div class="tbl-wrap"><table>
-            <thead><tr><th>HTTP</th><th>Meaning</th><th>What to do</th></tr></thead>
-            <tbody>
-              <tr><td><code>400</code></td><td>Malformed request (missing field, negative amount, unknown action, expiry in the past)</td><td>Fix the request. Do not act. Log the validation message.</td></tr>
-              <tr><td><code>401</code> / <code>403</code></td><td>Missing or invalid owner API key</td><td>Do not act. Check credentials server-side; never expose the key to the agent or browser.</td></tr>
-              <tr><td><code>404</code></td><td>Mandate ID not found (on fetch/revoke)</td><td>Treat as no permission. Do not act.</td></tr>
-              <tr><td><code>409</code></td><td>Conflict, e.g. revoking in a state that forbids it</td><td>Re-fetch the mandate and reconcile state.</td></tr>
-              <tr><td><code>429</code></td><td>Rate limit exceeded (planned)</td><td>Back off and retry verification later. Do not act without a verdict.</td></tr>
-              <tr><td><code>5xx</code></td><td>Server error</td><td>Fail closed: do not act. Retry with backoff; alert if it persists.</td></tr>
-            </tbody>
+          <tr><th>HTTP</th><th>error</th><th>When</th></tr>
+          
+<tr><td>400</td><td><code>invalid_json</code></td><td>Body is not a JSON object.</td></tr>
+<tr><td>400</td><td><code>invalid_agent</code></td><td><code>agent</code> must be a string of 1–80 characters.</td></tr>
+<tr><td>400</td><td><code>invalid_action</code></td><td><code>action</code> must match <code>^[a-z0-9_-]{1,40}$</code>.</td></tr>
+<tr><td>400</td><td><code>invalid_max_amount</code></td><td><code>maxAmount</code> must be a number &gt; 0 and ≤ 1,000,000,000.</td></tr>
+<tr><td>400</td><td><code>invalid_currency</code></td><td><code>currency</code> must be a 3-letter code, e.g. <code>INR</code>.</td></tr>
+<tr><td>400</td><td><code>invalid_expiry</code></td><td><code>expiryHours</code> must be &gt; 0 and ≤ 8760 (1 year).</td></tr>
+<tr><td>400</td><td><code>missing_token</code> / <code>invalid_token</code></td><td>Verify called without a token, or token over 4096 chars.</td></tr>
+<tr><td>400</td><td><code>missing_action</code> / <code>invalid_amount</code></td><td>Verify needs <code>action</code> and a numeric <code>amount</code> ≥ 0.</td></tr>
+<tr><td>405</td><td><code>method_not_allowed</code></td><td>Wrong HTTP method; response lists <code>allowed</code>.</td></tr>
+<tr><td>429</td><td><code>rate_limited</code></td><td>Over the per-IP limit. Honor the <code>Retry-After: 60</code> header.</td></tr>
+<tr><td>500</td><td><code>server_misconfigured</code></td><td>Server signing secret missing — retry later, check <a href="status.html">status</a>.</td></tr>
+<tr><td>501</td><td><code>storage_not_configured</code></td><td>Audit storage not configured on that deployment.</td></tr>
+<tr><td>502</td><td><code>store_unavailable</code></td><td>Audit store unreachable or returned an unexpected response.</td></tr>
           </table></div>
-          <div class="callout callout-demo"><strong>The golden rule: no verdict, no action.</strong> If verification cannot complete — network failure, timeout, 5xx, rate limit — the agent must not proceed on assumption. Failing closed is the entire point of a permission check.</div>
-          <p>Planned error responses use one consistent shape, documented in the <a href="api.html#errors">API reference</a>: an <code>error</code> object with <code>code</code>, <code>message</code> and a <code>request_id</code> for support.</p>
         </div>
 
         <div class="card" id="rate-limits">
-          <span class="badge badge-expired">PLANNED</span>
-          <h2 style="margin-top:12px">Rate limits (planned)</h2>
-          <p>There is no live API yet, so there are no live rate limits to hit — the browser demo is limited only by your own device. The figures below are the <strong>current design intent</strong> for the hosted API and may change before launch; they are published here so integrators can plan, not as a guarantee.</p>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>Endpoint group</th><th>Planned limit (draft)</th><th>Notes</th></tr></thead>
-            <tbody>
-              <tr><td><code>POST /v1/verify</code></td><td>600 requests / minute per owner</td><td>Verification is the hot path; limits are generous by design.</td></tr>
-              <tr><td><code>POST /v1/mandates</code>, <code>DELETE /v1/mandates/:id</code></td><td>60 requests / minute per owner</td><td>Owner actions are rare; tight limits blunt key-abuse.</td></tr>
-              <tr><td><code>GET /v1/mandates/:id</code>, <code>GET /v1/audit</code></td><td>300 requests / minute per owner</td><td>Reads for dashboards and reporting.</td></tr>
-            </tbody>
-          </table></div>
-          <ul style="margin-top:14px">
-            <li>Exceeding a limit returns <code>429</code> with a <code>Retry-After</code> header (planned).</li>
-            <li>Verify calls that are rate-limited produce <strong>no verdict</strong> — the agent must wait and re-verify, never proceed.</li>
-            <li>Final limits will be tied to plans on the <a href="pricing.html">pricing page</a> when the hosted API launches.</li>
-          </ul>
+          <h2>Rate limits</h2>
+          <p>Limits are per IP, per minute, enforced on the write/verify path:</p>
+          
+<div class="tbl-wrap"><table>
+<tr><th>Endpoint</th><th>Limit (per IP)</th><th>On limit</th></tr>
+<tr><td><span class="method method-post">POST</span> <code>/api/mandates</code></td><td><strong>30 / minute</strong></td><td rowspan="2">HTTP <code>429</code>, <code>{"error":"rate_limited"}</code>, header <code>Retry-After: 60</code></td></tr>
+<tr><td><span class="method method-post">POST</span> <code>/api/verify</code></td><td><strong>120 / minute</strong></td></tr>
+<tr><td><span class="method method-get">GET</span> <code>/api/health</code> · <code>/api/audit</code></td><td>No enforced limit</td><td>Be polite — cache health checks, poll audit sparingly.</td></tr>
+</table></div>
+          <p style="margin-top:12px">On <code>429</code>, wait for <code>Retry-After</code> seconds and retry once with backoff. Verify is the hot path — its 120/min budget is sized for per-action checks; batching or caching verdicts defeats the point, so don't.</p>
         </div>
 
         <div class="card" id="security">
           <h2>Security notes</h2>
           <ul>
-            <li><strong>Least privilege:</strong> one mandate per agent per action, smallest workable limit, shortest workable expiry. A mandate that never expires is just an API key with extra steps.</li>
-            <li><strong>Owner key stays server-side:</strong> in the planned API, mandate creation and revocation need the owner's API key. The agent only ever presents its mandate code for verification — it cannot create, widen or un-revoke its own permission.</li>
-            <li><strong>Verify at action time:</strong> check immediately before the irreversible step, with the real final amount — not an estimate from earlier in the flow.</li>
-            <li><strong>Demo honesty:</strong> today's browser demo stores everything in local storage on your device. It demonstrates the model; it is not a security boundary against someone with access to that browser. The hosted API exists precisely to move the check server-side, where an agent cannot bypass it.</li>
+            <li><strong>Server-side verdict:</strong> the signature check runs on MandateCheck's server with a secret that never leaves it — an agent cannot forge or widen its own mandate.</li>
+            <li><strong>Tamper = blocked:</strong> editing any payload field (limit, expiry, action) fails the HMAC check and returns <code>bad_signature</code>.</li>
+            <li><strong>Least privilege:</strong> smallest cap, shortest expiry, one action per mandate. A leaked token is bounded by all three.</li>
+            <li><strong>No auth on the public API today:</strong> anyone can create/verify, bounded by rate limits. Don't put secrets in <code>agent</code> names — they appear in tokens and the audit log.</li>
+            <li><strong>CORS is open</strong> (<code>Access-Control-Allow-Origin: *</code>), so browser apps can call the API directly — but the verify decision that gates money should still be enforced server-side in your stack.</li>
           </ul>
-          <div class="flex mt"><a class="btn btn-primary" href="api.html">Read the API reference →</a><a class="btn" href="developers.html">Developers</a><a class="btn" href="use-cases.html">Use Cases</a></div>
+          <div class="flex mt"><a class="btn btn-primary" href="api.html">API reference →</a><a class="btn" href="developers.html">Developers</a><a class="btn" href="dashboard.html">Open dashboard</a></div>
         </div>
+
       </div>
     </div>
   </div></section>
@@ -271,38 +270,59 @@ if (verdict.verdict === "ALLOWED") {
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>Permission checks for AI agents. Signed-token API live at <span class="mono">/api</span> — create a mandate, verify before the agent acts, audit every verdict.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="index.html#features">Features</a><a href="pricing.html">Pricing</a><a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
     </div>
     <div class="foot-col"><h4>Developers</h4>
-      <a href="docs.html">Docs</a>
-      <a href="api.html">API Reference</a>
-      <a href="developers.html">Developers</a>
-      <a href="use-cases.html">Use Cases</a>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a><a href="use-cases.html">Use Cases</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+      <a href="about.html">About</a><a href="contact.html">Contact</a><a href="index.html#how">How it works</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Signed-token API live — paid plans are planned, not live yet.</span>
+    <span><span class="dot" style="display:inline-block;vertical-align:middle"></span> API live · v1.0.0 · <a href="status.html">Status</a></span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
+<script>
+// Copy buttons on every code block
+document.querySelectorAll('.codeblock').forEach(function(block){
+  var btn = block.querySelector('.copy-btn');
+  btn.addEventListener('click', function(){
+    var text = block.querySelector('code').innerText;
+    function done(){ btn.textContent = 'Copied ✓'; btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+      document.body.removeChild(ta); }
+  });
+});
+// Sidebar scrollspy
+var sideLinks = Array.prototype.slice.call(document.querySelectorAll('.doc-side a[href^="#"]'));
+if ('IntersectionObserver' in window && sideLinks.length) {
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        sideLinks.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+      }
+    });
+  }, { rootMargin: '-90px 0px -65% 0px' });
+  sideLinks.forEach(function(a){ var el = document.getElementById(a.getAttribute('href').slice(1)); if (el) spy.observe(el); });
+}
+</script>
 </body>
 </html>
