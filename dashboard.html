@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — MandateCheck</title>
+<meta name="description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="logo" href="index.html" style="margin-bottom:18px"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+    <a class="side-link on" href="dashboard.html">📊 Dashboard</a>
+    <a class="side-link" href="dashboard.html#tool">🛡️ Mandate console</a>
+    <a class="side-link" href="dashboard.html#activity">🧾 Activity</a>
+    <a class="side-link" href="pricing.html">💎 Pricing</a>
+    <a class="side-link" href="settings.html">⚙️ Settings</a>
+    <a class="side-link" href="index.html">🏠 Home</a>
+    <button class="side-link" type="button" onclick="logout()">🚪 Log out</button>
+    <div class="side-user"><b id="sideName">—</b><span id="sideEmail">—</span></div>
+  </aside>
+
+  <div class="app-main">
+    <div class="topbar">
+      <div>
+        <h1 id="dashHello">Dashboard</h1>
+        <p>Your mandates, checks and account — all stored locally in this browser.</p>
+      </div>
+      <div class="flex">
+        <span class="badge badge-demo">DEMO ACCOUNT · LOCAL ONLY</span>
+        <button class="btn btn-sm btn-danger" type="button" onclick="logout()">Log out</button>
+      </div>
+    </div>
+
+    <div class="stats" id="dashStats"></div>
+
+    <div class="tool" id="tool">
+      <div class="tool-head">
+        <div><h2>🛡️ Mandate console</h2><p>Create mandates, run verification checks, inspect the audit log.</p></div>
+        <span class="badge badge-demo">DEMO — LOCAL ONLY</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card" style="background:var(--cream);border-radius:26px">
+          <h3 class="mb">1 · Create mandate</h3>
+          <form id="createForm" novalidate>
+            <div class="field"><label for="fAgent">Agent name</label>
+              <input type="text" id="fAgent" placeholder="e.g. RefundBot" maxlength="40" autocomplete="off">
+              <div class="err" id="eAgent">Agent name is required (2–40 characters).</div></div>
+            <div class="field"><label for="fAction">Allowed action</label>
+              <select id="fAction">
+                <option value="refund">Issue refund</option>
+                <option value="payment">Make payment</option>
+                <option value="purchase">Purchase / order</option>
+                <option value="discount">Give discount</option>
+                <option value="email">Send email campaign</option>
+                <option value="data_export">Export data</option>
+              </select></div>
+            <div class="field"><label for="fAmount">Max amount per action (₹)</label>
+              <input type="number" id="fAmount" placeholder="e.g. 500" min="1" step="any">
+              <div class="err" id="eAmount">Enter a max amount greater than 0.</div></div>
+            <div class="field"><label for="fExpiry">Expires at</label>
+              <input type="datetime-local" id="fExpiry">
+              <div class="err" id="eExpiry">Pick an expiry in the future.</div></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Generate mandate code</button>
+          </form>
+          <div class="code-box" id="codeBox">
+            <div class="lbl">Mandate code — give this to your agent</div>
+            <div class="code-val" id="codeVal"></div>
+            <div class="flex">
+              <button class="btn btn-sm" type="button" onclick="copyCode()">📋 Copy code</button>
+              <button class="btn btn-sm" type="button" onclick="fillVerify()">Test it in verifier →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--cream);border-radius:26px">
+          <h3 class="mb">2 · Verify simulator</h3>
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Simulate an agent asking: <em>"Can I do this?"</em> The check runs against your mandates.</p>
+          <form id="verifyForm" novalidate>
+            <div class="field"><label for="vCode">Mandate code</label>
+              <input type="text" id="vCode" placeholder="MND-XXXXXX" autocomplete="off" style="text-transform:uppercase">
+              <div class="err" id="eCode">Enter a mandate code.</div></div>
+            <div class="field"><label for="vAction">Action the agent wants to do</label>
+              <select id="vAction">
+                <option value="refund">Issue refund</option>
+                <option value="payment">Make payment</option>
+                <option value="purchase">Purchase / order</option>
+                <option value="discount">Give discount</option>
+                <option value="email">Send email campaign</option>
+                <option value="data_export">Export data</option>
+              </select></div>
+            <div class="field"><label for="vAmount">Amount (₹)</label>
+              <input type="number" id="vAmount" placeholder="e.g. 350" min="0" step="any">
+              <div class="err" id="eVAmount">Enter an amount of 0 or more.</div></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Run verification check</button>
+          </form>
+          <div class="verdict" id="verdict"><div class="big" id="verdictBig"></div><p id="verdictWhy"></p></div>
+        </div>
+      </div>
+
+      <h3 class="mt mb">Your mandates</h3>
+      <div id="mandateArea"></div>
+
+      <h3 class="mt mb" id="activity">Audit log</h3>
+      <div id="auditArea"></div>
+      <div class="flex mt">
+        <button class="btn btn-sm" type="button" onclick="loadDemo()">↺ Load sample DEMO data</button>
+        <button class="btn btn-sm" type="button" onclick="exportAudit()">⬇ Export audit log (JSON)</button>
+        <button class="btn btn-sm btn-danger" type="button" onclick="clearAll()">Clear all local data</button>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="card"><h3 class="mb">Recent verification checks</h3><div id="dashRecent"></div></div>
+      <div class="card"><h3 class="mb">Quick actions</h3>
+        <div class="flex" style="flex-direction:column;align-items:stretch">
+          <a class="btn btn-primary" href="dashboard.html#tool">＋ Create / verify mandate</a>
+          <a class="btn" href="settings.html">⚙️ Account settings</a>
+          <a class="btn" href="pricing.html">💎 See pricing</a>
+          <button class="btn btn-danger" type="button" onclick="logout()">Log out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
