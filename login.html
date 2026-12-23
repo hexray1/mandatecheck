@@ -4,22 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log in — MandateCheck</title>
-<meta name="description" content="Log in to your MandateCheck demo dashboard, or continue as a demo guest.">
+<meta name="description" content="Log in to your MandateCheck browser-local demo dashboard, or continue as a demo guest.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="Log in — MandateCheck">
-<meta property="og:description" content="Log in to your MandateCheck demo dashboard, or continue as a demo guest.">
+<meta property="og:description" content="Log in to your MandateCheck browser-local demo dashboard, or continue as a demo guest.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/login.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Log in — MandateCheck">
-<meta name="twitter:description" content="Log in to your MandateCheck demo dashboard, or continue as a demo guest.">
+<meta name="twitter:description" content="Log in to your MandateCheck browser-local demo dashboard, or continue as a demo guest.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="glow"></div>
-<nav class="top"><div class="nav-in">
-  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+<a class="skip-link" href="#main">Skip to log in form</a>
+<div class="glow" aria-hidden="true"></div>
+<nav class="top" aria-label="Main"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
     <a href="pricing.html">Pricing</a>
@@ -28,40 +29,72 @@
     <a href="contact.html">Contact</a>
   </div>
   <div class="nav-cta" id="navCta">
-    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-ghost" href="login.html" aria-current="page">Log in</a>
     <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
   </div>
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks" onclick="toggleMobileMenu()">☰</button>
 </div></nav>
 
-<main>
+<main id="main">
   <div class="auth-wrap">
-    <div class="auth-box card reveal">
-      <h1>Welcome back</h1>
+    <section class="auth-box card reveal" aria-labelledby="authTitle">
+      <div class="auth-badge" aria-hidden="true">🛡️</div>
+      <h1 id="authTitle">Welcome back</h1>
       <p class="auth-sub">Log in to your mandate dashboard.</p>
-      <div class="demo-note">ℹ️ <strong>Honest demo note:</strong> ye account sirf is browser me hai (localStorage) — koi server login nahi hai. Dusre browser/device par ye email-password kaam nahi karega. Demo guest se bina account bhi dashboard khul jata hai.</div>
+
+      <div class="auth-session" id="authSessionNote" hidden></div>
+
+      <div class="demo-note" role="note">
+        <strong>Browser-local account:</strong> until hosted owner accounts launch, login checks the
+        demo account saved in this browser only (localStorage) — there is no server login, so the
+        same email and password will not work on another device or browser. No account here yet?
+        Sign up below, or continue as a demo guest.
+      </div>
+
       <form id="loginForm" novalidate>
-        <div class="field"><label for="lEmail">Email</label>
-          <input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email">
-          <div class="err" id="eEmail">Enter a valid email address.</div></div>
-        <div class="field"><label for="lPass">Password</label>
-          <input type="password" id="lPass" placeholder="Your demo password" autocomplete="current-password">
-          <div class="err" id="ePass">Password must be at least 6 characters.</div></div>
-        <div class="err" id="eAuth" style="margin-bottom:12px"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%">Log in →</button>
+        <div class="field">
+          <label for="lEmail">Email</label>
+          <input type="email" id="lEmail" name="email" placeholder="you@example.com" maxlength="120"
+                 autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="eEmail">
+          <p class="err" id="eEmail" role="alert">Enter a valid email address.</p>
+        </div>
+
+        <div class="field">
+          <label for="lPass">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="lPass" name="password" placeholder="Your demo password"
+                   autocomplete="current-password" required aria-required="true" aria-describedby="ePass">
+            <button class="pass-toggle" type="button" data-toggle-pass="lPass"
+                    aria-label="Show password" aria-pressed="false" aria-controls="lPass">Show</button>
+          </div>
+          <p class="err" id="ePass" role="alert">Password must be at least 6 characters.</p>
+        </div>
+
+        <div class="auth-error" id="eAuth" role="alert" hidden></div>
+
+        <button class="btn btn-primary auth-submit" id="loginBtn" type="submit">
+          <span class="btn-label">Log in →</span>
+        </button>
       </form>
-      <div class="or">or</div>
-      <button class="btn btn-violet" id="guestBtn" type="button" style="width:100%">👀 Continue as demo guest</button>
-      <p style="text-align:center;margin-top:18px;font-size:.92rem;color:var(--muted)">New here? <a href="signup.html"><strong>Sign up free</strong></a></p>
-      <p style="text-align:center;margin-top:10px;font-size:.88rem"><a href="index.html">← Back to home</a></p>
-    </div>
+
+      <p class="auth-forgot">Forgot your password? There is no reset for a browser-local demo account —
+      clearing this browser's site data removes the account, after which you can sign up again.</p>
+
+      <div class="or" aria-hidden="true">or</div>
+      <button class="btn btn-violet auth-submit" id="guestBtn" type="button">
+        <span class="btn-label">👀 Continue as demo guest</span>
+      </button>
+
+      <p class="auth-alt">New here? <a href="signup.html"><strong>Sign up free</strong></a></p>
+      <p class="auth-back"><a href="index.html">← Back to home</a></p>
+    </section>
   </div>
 </main>
 <footer><div class="wrap">
   <div class="foot-grid">
     <div class="foot-brand">
-      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
       <a href="index.html#features">Features</a>
@@ -86,7 +119,7 @@
     <span>Demo / idea stage — paid plans are planned, not live yet.</span>
   </div>
 </div></footer>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>
