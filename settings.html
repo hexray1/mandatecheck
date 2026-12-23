@@ -17,63 +17,116 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="glow"></div>
+<a class="skip-link" href="#main">Skip to settings</a>
+<div class="glow" aria-hidden="true"></div>
 <div class="shell">
   <aside class="sidebar">
-    <a class="logo" href="index.html" style="margin-bottom:18px"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-    <a class="side-link" href="dashboard.html">📊 Dashboard</a>
-    <a class="side-link" href="dashboard.html#tool">🛡️ Tool</a>
-    <a class="side-link on" href="settings.html">⚙️ Settings</a>
-    <button class="side-link" type="button" onclick="logout()">🚪 Logout</button>
+    <a class="logo" href="index.html" style="margin-bottom:18px"><span class="logo-mark" aria-hidden="true">🛡️</span>Mandate<span>Check</span></a>
+    <nav aria-label="Dashboard">
+      <a class="side-link" href="dashboard.html">📊 Dashboard</a>
+      <a class="side-link" href="dashboard.html#tool">🛡️ Tool</a>
+      <a class="side-link on" href="settings.html" aria-current="page">⚙️ Settings</a>
+      <button class="side-link" type="button" onclick="logout()">🚪 Logout</button>
+    </nav>
     <div class="side-user"><b id="sideName">—</b><span id="sideEmail">—</span></div>
   </aside>
 
-  <div class="app-main">
+  <div class="app-main" id="main">
     <div class="topbar">
       <div>
         <h1>Settings</h1>
-        <p>Demo preferences — saved in this browser only.</p>
+        <p>Profile and preferences for your demo account — saved in this browser only, until hosted owner accounts launch.</p>
       </div>
-      <span class="badge badge-demo">DEMO ACCOUNT · LOCAL ONLY</span>
+      <span class="badge badge-demo" id="acctBadge">DEMO ACCOUNT · LOCAL ONLY</span>
     </div>
 
-    <div style="max-width:680px">
-      <div class="card mb">
-        <h3 class="mb">Profile</h3>
-        <div class="field"><label for="pName">Display name</label><input type="text" id="pName" maxlength="40"></div>
-        <div class="field"><label for="pEmail">Email (demo account)</label><input type="email" id="pEmail" disabled></div>
-        <button class="btn btn-primary" type="button" onclick="saveProfile()">Save profile</button>
-      </div>
+    <div class="settings-col">
+      <!-- Profile -->
+      <section class="card settings-card" aria-labelledby="profileTitle">
+        <div class="settings-head">
+          <div class="settings-avatar" id="avatarInitials" aria-hidden="true">?</div>
+          <div>
+            <h2 id="profileTitle">Profile</h2>
+            <p id="acctMeta">Browser-local demo account.</p>
+          </div>
+        </div>
+        <form id="profileForm" novalidate onsubmit="event.preventDefault();saveProfile()">
+          <div class="field">
+            <label for="pName">Display name</label>
+            <input type="text" id="pName" name="name" maxlength="40" autocomplete="name"
+                   required aria-required="true" aria-describedby="ePName">
+            <p class="err" id="ePName" role="alert">Display name cannot be empty.</p>
+          </div>
+          <div class="field">
+            <label for="pEmail">Email (demo account)</label>
+            <input type="email" id="pEmail" name="email" autocomplete="email" disabled aria-describedby="hintPEmail">
+            <p class="hint" id="hintPEmail">Email identifies this browser-local account and can't be changed here. To use a different email, delete this account below and sign up again.</p>
+          </div>
+          <button class="btn btn-primary" id="saveProfileBtn" type="submit"><span class="btn-label">Save profile</span></button>
+        </form>
+      </section>
 
-      <div class="card mb">
-        <h3 class="mb">Preferences</h3>
-        <div class="switch-row"><div><strong>Block alerts</strong><div style="color:var(--muted);font-size:.88rem">Toast whenever a check is BLOCKED</div></div>
-          <button class="switch" id="swAlerts" type="button" onclick="toggleSetting('alerts')" aria-label="Toggle block alerts"></button></div>
-        <div class="switch-row"><div><strong>Confirm before revoke</strong><div style="color:var(--muted);font-size:.88rem">Ask before revoking a mandate</div></div>
-          <button class="switch" id="swConfirm" type="button" onclick="toggleSetting('confirmRevoke')" aria-label="Toggle revoke confirmation"></button></div>
-        <div class="switch-row"><div><strong>Auto-load DEMO data</strong><div style="color:var(--muted);font-size:.88rem">Seed sample mandates when the list is empty</div></div>
-          <button class="switch" id="swDemo" type="button" onclick="toggleSetting('autoDemo')" aria-label="Toggle auto demo data"></button></div>
-      </div>
+      <!-- Preferences -->
+      <section class="card settings-card" aria-labelledby="prefsTitle">
+        <div class="settings-head">
+          <div>
+            <h2 id="prefsTitle">Preferences</h2>
+            <p>Applied immediately and stored in this browser.</p>
+          </div>
+        </div>
+        <div class="switch-row">
+          <div><strong id="lblAlerts">Block alerts</strong>
+            <div class="switch-desc">Toast whenever a verification check is BLOCKED</div></div>
+          <button class="switch" id="swAlerts" type="button" role="switch" aria-checked="false"
+                  aria-labelledby="lblAlerts" onclick="toggleSetting('alerts')"></button>
+        </div>
+        <div class="switch-row">
+          <div><strong id="lblConfirm">Confirm before revoke</strong>
+            <div class="switch-desc">Ask for confirmation before revoking a mandate</div></div>
+          <button class="switch" id="swConfirm" type="button" role="switch" aria-checked="false"
+                  aria-labelledby="lblConfirm" onclick="toggleSetting('confirmRevoke')"></button>
+        </div>
+        <div class="switch-row">
+          <div><strong id="lblDemo">Auto-load DEMO data</strong>
+            <div class="switch-desc">Seed sample mandates (labeled DEMO) when the list is empty</div></div>
+          <button class="switch" id="swDemo" type="button" role="switch" aria-checked="false"
+                  aria-labelledby="lblDemo" onclick="toggleSetting('autoDemo')"></button>
+        </div>
+      </section>
 
-      <div class="card mb">
-        <h3 class="mb">Session</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin-bottom:16px">Logging out ends this demo session. Your mandates stay saved in this browser.</p>
-        <button class="btn" type="button" onclick="logout()">🚪 Log out</button>
-      </div>
+      <!-- Session -->
+      <section class="card settings-card" aria-labelledby="sessionTitle">
+        <div class="settings-head">
+          <div>
+            <h2 id="sessionTitle">Session</h2>
+            <p>Logging out ends this demo session. Your account, mandates and audit log stay saved in this browser.</p>
+          </div>
+        </div>
+        <div class="flex">
+          <button class="btn" type="button" onclick="logout()">🚪 Log out</button>
+          <a class="btn btn-ghost" href="dashboard.html">← Back to dashboard</a>
+        </div>
+      </section>
 
-      <div class="card">
-        <h3 class="mb">Danger zone</h3>
-        <p style="color:var(--muted);font-size:.92rem;margin-bottom:16px">Data reset clears mandates, audit log and preferences but keeps your demo account. Deleting the account removes everything from this browser. Neither can be undone.</p>
+      <!-- Danger zone -->
+      <section class="card settings-card danger-card" aria-labelledby="dangerTitle">
+        <div class="settings-head">
+          <div>
+            <h2 id="dangerTitle">Danger zone</h2>
+            <p id="dataCounts">Data stored in this browser.</p>
+          </div>
+        </div>
+        <p class="danger-note"><strong>Reset demo data</strong> clears mandates, audit log and preferences but keeps your demo account.
+          <strong>Delete demo account &amp; data</strong> removes everything from this browser. Neither can be undone.</p>
         <div class="flex">
           <button class="btn btn-danger" type="button" onclick="resetData()">Reset demo data</button>
-          <button class="btn btn-danger" type="button" onclick="deleteAccount()">Delete demo account &amp; data</button>
-          <a class="btn" href="dashboard.html">← Back to dashboard</a>
+          <button class="btn btn-danger-solid" type="button" onclick="deleteAccount()">Delete demo account &amp; data</button>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>
 </html>
