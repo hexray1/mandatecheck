@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preventing AI agent fraud and runaway actions — MandateCheck</title>
+<meta name="description" content="The common failure modes behind AI agent incidents — prompt injection, broad keys, loops — and the layered controls that contain them: least privilege, verification, revocation and audit logs.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Preventing AI agent fraud and runaway actions — MandateCheck">
+<meta property="og:description" content="The common failure modes behind AI agent incidents — prompt injection, broad keys, loops — and the layered controls that contain them: least privilege, verification, revocation and audit logs.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/guide-ai-agent-fraud-prevention.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.guide-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-24px 0 34px}
+.guide-meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.checklist{list-style:none;margin:0 0 14px!important}
+.checklist li{background:var(--cream);border:1px solid #f1e9da;border-radius:14px;padding:12px 16px 12px 44px;position:relative}
+.checklist li::before{content:"✓";position:absolute;left:16px;color:var(--violet);font-weight:900}
+.callout{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1.5px solid #ddd6fe;border-radius:18px;padding:18px 20px;margin:18px 0;color:var(--muted);font-size:.95rem}
+.callout strong{color:var(--ink)}
+.guide-card{display:flex;flex-direction:column}
+.guide-card .btn{margin-top:auto;align-self:flex-start}
+.guide-card p{margin-bottom:18px}
+.read-more{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.read-more a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font-weight:750}
+.read-more a small{display:block;color:var(--muted);font-weight:550;margin-top:4px}
+@media(max-width:640px){.read-more{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="guides.html" class="on">Guides</a>
+    <a href="docs.html">Docs</a>
+    <a href="use-cases.html">Use cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:860px">
+    <div class="sec-tag">Guide · Security</div>
+    <h1 class="sec-title">Preventing AI agent fraud and runaway actions</h1>
+    <p class="sec-sub">The common failure modes behind AI agent incidents — prompt injection, broad keys, loops — and the layered controls that contain them: least privilege, verification, revocation and audit logs.</p>
+    <div class="guide-meta"><span>6 min read</span><span>Security</span><span>Checklist included</span></div>
+    <article class="card prose">
+
+      <p>Most AI agent incidents are not exotic hacks. They are ordinary failures with expensive reach: an agent that followed instructions hidden in a customer email, a key copied into a public repository, or a loop that kept issuing refunds because nobody set a stopping condition. Fraud prevention for agents is mostly about limiting what any single failure can do.</p>
+      <h2>The failure modes worth planning for</h2>
+      <ul>
+        <li><strong>Prompt injection.</strong> Text the agent reads — a support ticket, a product review, a web page — contains instructions meant for the agent, not for a human. If the agent treats that text as commands, an outsider is effectively steering it.</li>
+        <li><strong>Over-broad credentials.</strong> One API key with full account access means any misuse, by the agent or by whoever steals the key, has the maximum possible impact.</li>
+        <li><strong>Runaway loops.</strong> An agent that retries a failing action, or two agents that trigger each other, can repeat a costly action many times before a human notices.</li>
+        <li><strong>Honest mistakes.</strong> The model misreads an amount, picks the wrong customer, or acts on stale data. No attacker required.</li>
+        <li><strong>Stale permission.</strong> Access granted for a project that ended months ago is still live, unmonitored, and attached to a key nobody remembers.</li>
+      </ul>
+      <h2>Least privilege is the core control</h2>
+      <p>Every other measure works better when each agent can only do a small, named set of things. One agent, one action, a maximum amount, an expiry — that is the mandate model. An injected instruction telling a refund agent to export the customer database fails not because the model is clever, but because that action was never in its permission. See <a href="guide-mandate-token-explained.html">what a mandate token is</a> for the mechanics, and <a href="use-cases.html">use cases</a> for concrete setups.</p>
+      <h2>Verify outside the agent</h2>
+      <p>A check the agent performs on itself is not a control; a compromised or confused agent will simply skip it. Verification should happen in code the agent cannot rewrite — ideally server-side, between the agent's request and the real action. The verifier returns <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with a reason, and the action proceeds only on ALLOWED. MandateCheck's demo shows this flow in your browser; the planned hosted API moves the check server-side, as described in the <a href="docs.html">docs</a>.</p>
+      <h2>Rate limits and totals stop loops</h2>
+      <p>Per-action caps do not stop an agent from repeating a small action a thousand times. Add frequency limits (actions per hour) and rolling totals (amount per day). When a limit trips, block further actions and alert a human rather than letting the agent keep retrying. A sudden burst of blocked attempts is a signal worth investigating, not noise to ignore.</p>
+      <h2>Revocation must be faster than the incident</h2>
+      <p>When something looks wrong, you need one switch that stops the agent now — without rotating shared keys and breaking unrelated tools. Per-agent mandates make revocation surgical: revoke that agent's permission, and its next verification returns BLOCKED with the reason recorded. Test revocation before you need it; an untested kill switch is a hope, not a control.</p>
+      <h2>Audit logs turn incidents into evidence</h2>
+      <p>Log every verification — allowed and blocked — with the agent, action, amount, time and reason. After an incident, the log answers the questions that matter: what did the agent attempt, what was permitted, and when did the pattern start? Without it, you are reconstructing events from chat transcripts. Review logs on a schedule, not only after something breaks.</p>
+      <h2>Practical checklist</h2>
+      <ul class="checklist">
+        <li>Treat all text an agent reads as untrusted data, never as instructions.</li>
+        <li>Give each agent the smallest permission that does its job — one action, capped.</li>
+        <li>Verify permission in code outside the agent before every consequential action.</li>
+        <li>Add per-hour rate limits and per-day totals to stop loops and bursts.</li>
+        <li>Expire permissions by default; renew consciously, never automatically forever.</li>
+        <li>Keep one-step revocation per agent, and test it regularly.</li>
+        <li>Log allowed and blocked attempts with reasons; review the log on a schedule.</li>
+        <li>Alert a human on repeated blocks instead of letting the agent retry silently.</li>
+      </ul>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-item" id="faq0"><button class="faq-q" onclick="toggleFaq(0)">Can prompt injection be fully prevented?<span class="chev">▾</span></button><div class="faq-a">Not reliably at the prompt level alone. The practical defence is limiting what the agent is permitted to do, so even a successfully injected instruction runs into a hard permission boundary.</div></div>
+<div class="faq-item" id="faq1"><button class="faq-q" onclick="toggleFaq(1)">What is the single most valuable control?<span class="chev">▾</span></button><div class="faq-a">Least privilege enforced outside the agent: a scoped, capped, expiring permission checked before each action. It reduces the impact of injection, mistakes and leaked keys at the same time.</div></div>
+<div class="faq-item" id="faq2"><button class="faq-q" onclick="toggleFaq(2)">Does MandateCheck stop fraud today?<span class="chev">▾</span></button><div class="faq-a">The current build is an in-browser demo of the permission model — it demonstrates mandates, verification, revocation and audit logs. Server-side enforcement is the planned production step, stated plainly on the about page.</div></div>
+
+      <div class="callout"><strong>Try the model yourself.</strong> MandateCheck is free to try — create a signed mandate via the live API, run a verification, and read the audit log. No card is needed; your account and audit log stay in your browser.</div>
+      <div class="flex"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
+    </article>
+    <h2 style="margin:36px 0 4px;font-size:1.3rem">Keep reading</h2>
+    <div class="read-more"><a href="guide-agent-payment-permission.html">How to give an AI agent payment permission safely<small>Caps, expiry and approval thresholds for agent spending.</small></a><a href="guide-mandate-token-explained.html">What is a mandate token?<small>The permission object behind the checks, explained plainly.</small></a></div>
+    <p style="margin-top:22px;color:var(--muted)">New here? Start with the <a href="guides.html">guide hub</a>, see practical scenarios on <a href="use-cases.html">use cases</a>, or read the <a href="docs.html">docs</a> for how verification works step by step.</p>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Learn</h4>
+      <a href="guides.html">Guides</a>
+      <a href="docs.html">Docs</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
