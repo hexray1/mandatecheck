@@ -388,3 +388,36 @@ document.addEventListener("DOMContentLoaded", function () {
   initTool();
   initFaq();
 });
+
+/* ---------- mobile menu + contact form (12-page expansion) ---------- */
+function toggleMobileMenu() {
+  var links = document.getElementById("navLinks");
+  var btn = document.getElementById("menuBtn");
+  if (!links) return;
+  var open = links.classList.toggle("open");
+  if (btn) { btn.setAttribute("aria-expanded", open ? "true" : "false"); btn.textContent = open ? "✕" : "☰"; }
+}
+function initContact() {
+  var form = document.getElementById("contactForm");
+  if (!form) return;
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById("cName").value.trim();
+    var email = document.getElementById("cEmail").value.trim().toLowerCase();
+    var topic = document.getElementById("cTopic").value;
+    var msg = document.getElementById("cMsg").value.trim();
+    var ok = true;
+    ok = fieldErr("eCName", name.length < 1) && ok;
+    ok = fieldErr("eCEmail", !EMAIL_RE.test(email)) && ok;
+    ok = fieldErr("eCMsg", msg.length < 10) && ok;
+    if (!ok) { toast("Please fix the highlighted fields."); return; }
+    var messages = load("mc_messages", []);
+    messages.unshift({ ts: Date.now(), name: name, email: email, topic: topic, message: msg });
+    save("mc_messages", messages.slice(0, 50));
+    form.reset();
+    var done = document.getElementById("contactDone");
+    if (done) done.classList.add("show");
+    toast("Message saved locally (demo) — it was not emailed.");
+  });
+}
+document.addEventListener("DOMContentLoaded", initContact);
