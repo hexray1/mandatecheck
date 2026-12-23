@@ -4,56 +4,109 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — MandateCheck</title>
-<meta name="description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<meta name="description" content="Your MandateCheck dashboard: create signed mandates, verify agent actions against the live API, and inspect the audit log.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="Dashboard — MandateCheck">
-<meta property="og:description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<meta property="og:description" content="Create signed mandates, verify agent actions against the live API, and inspect the audit log.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/dashboard.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Dashboard — MandateCheck">
-<meta name="twitter:description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<meta name="twitter:description" content="Create signed mandates, verify agent actions against the live API, and inspect the audit log.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script>
+/* Login guard — runs before first paint so the dashboard never flashes for
+   signed-out visitors. Demo guests are allowed: login.html's guest button
+   writes the same mc_auth session this guard checks. app.js requireAuth()
+   re-checks on DOMContentLoaded as a second line of defence. */
+(function () {
+  try {
+    var auth = JSON.parse(localStorage.getItem("mc_auth") || "null");
+    var session = JSON.parse(localStorage.getItem("mc_session") || "null");
+    if (!((auth && auth.email) || session)) window.location.replace("login.html");
+  } catch (e) { /* storage blocked: app.js requireAuth() will redirect */ }
+})();
+</script>
 </head>
-<body>
+<body class="mc-dash">
 <div class="glow"></div>
+<a class="mc-skip" href="#overview">Skip to dashboard</a>
 <div class="shell">
-  <aside class="sidebar">
-    <a class="logo" href="index.html" style="margin-bottom:18px"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-    <a class="side-link on" href="dashboard.html">📊 Dashboard</a>
-    <a class="side-link" href="dashboard.html#tool">🛡️ Tool</a>
-    <a class="side-link" href="dashboard.html#api-keys">🔑 API keys (DEMO)</a>
-    <a class="side-link" href="dashboard.html#webhooks">🪝 Webhooks (DEMO)</a>
-    <a class="side-link" href="security.html">🔒 Security</a>
-    <a class="side-link" href="settings.html">⚙️ Settings</a>
-    <button class="side-link" type="button" onclick="logout()">🚪 Logout</button>
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" aria-label="Dashboard">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">🛡️</span>Mandate<span>Check</span></a>
+    <nav class="mc-side-nav" aria-label="Dashboard sections">
+      <a class="side-link on" href="#overview" data-nav="overview"><span aria-hidden="true">📊</span> Dashboard</a>
+      <a class="side-link" href="#mandates" data-nav="mandates"><span aria-hidden="true">🛡️</span> Mandates</a>
+      <a class="side-link" href="#verify" data-nav="verify"><span aria-hidden="true">✅</span> Verify</a>
+      <a class="side-link" href="#audit" data-nav="audit"><span aria-hidden="true">🧾</span> Audit</a>
+      <a class="side-link" href="#api-keys" data-nav="api-keys"><span aria-hidden="true">🔑</span> API Keys</a>
+      <a class="side-link" href="settings.html"><span aria-hidden="true">⚙️</span> Settings</a>
+      <button class="side-link" type="button" onclick="logout()"><span aria-hidden="true">🚪</span> Logout</button>
+    </nav>
+    <button class="mc-health" id="sideHealth" type="button" title="Re-check API health">
+      <span class="mc-health-dot is-loading" id="sideHealthDot" aria-hidden="true"></span>
+      <span id="sideHealthText">Checking API…</span>
+    </button>
     <div class="side-user"><b id="sideName">—</b><span id="sideEmail">—</span></div>
   </aside>
 
+  <!-- ================= Main ================= -->
   <div class="app-main">
     <div class="topbar">
       <div>
         <h1 id="dashHello">Dashboard</h1>
-        <p>Mandate create/verify call the live API (signed tokens); your account, list and audit log are stored locally in this browser. API down? A labeled local demo fallback runs instead.</p>
+        <p>Create and verify call the <strong>live signed-token API</strong>; your account, mandate list and local log stay in this browser. If the API is unreachable, a clearly labeled local demo fallback runs instead — never a silent fake.</p>
       </div>
       <div class="flex">
         <span class="badge badge-demo">DEMO ACCOUNT · LOCAL ONLY</span>
+        <button class="mc-health" id="apiHealth" type="button" title="Re-check API health" aria-live="polite">
+          <span class="mc-health-dot is-loading" id="apiHealthDot" aria-hidden="true"></span>
+          <span id="apiHealthText">GET /api/health …</span>
+        </button>
         <button class="btn btn-sm btn-danger" type="button" onclick="logout()">Log out</button>
       </div>
     </div>
 
-    <div class="stats" id="dashStats"></div>
+    <!-- ============ Overview ============ -->
+    <section class="mc-section" id="overview" aria-labelledby="overviewTitle">
+      <div class="mc-section-head">
+        <div><h2 id="overviewTitle">Overview</h2><p>Your mandates and checks in this browser, plus live API status above.</p></div>
+        <a class="btn btn-sm btn-primary" href="#mandates">＋ New mandate</a>
+      </div>
+      <div class="stats" id="dashStats" aria-live="polite"></div>
 
-    <div class="tool" id="tool">
-      <div class="tool-head">
-        <div><h2>🛡️ Mandate console</h2><p>Create mandates, run verification checks, inspect the audit log.</p></div>
+      <div class="grid2">
+        <div class="card" id="usage">
+          <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <h3>📈 Usage this month</h3>
+            <span class="badge badge-demo">DEMO — LOCAL COUNT</span>
+          </div>
+          <div id="usageArea" style="margin-top:14px"></div>
+          <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Counted from your local audit log (checks run in this browser this calendar month). The 1,000-check quota bar is illustrative for the planned hosted plans — the local demo is not metered or billed.</p>
+        </div>
+        <div class="card">
+          <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <h3>Recent verification checks</h3>
+            <a class="btn btn-sm" href="#audit">Full audit →</a>
+          </div>
+          <div id="dashRecent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Mandates ============ -->
+    <section class="mc-section" id="mandates" aria-labelledby="mandatesTitle">
+      <div class="mc-section-head">
+        <div><h2 id="mandatesTitle">Mandates</h2><p>One agent, one allowed action, a max amount, an expiry — issued as an HMAC-signed token by <span class="mono">POST /api/mandates</span>.</p></div>
         <span class="badge badge-live">LIVE API · LOCAL FALLBACK</span>
       </div>
 
       <div class="grid2">
-        <div class="card" style="background:var(--cream);border-radius:26px">
-          <h3 class="mb">1 · Create mandate</h3>
+        <div class="card">
+          <h3 class="mb">Create mandate</h3>
           <form id="createForm" novalidate>
             <div class="field"><label for="fAgent">Agent name</label>
               <input type="text" id="fAgent" placeholder="e.g. RefundBot" maxlength="40" autocomplete="off">
@@ -67,27 +120,59 @@
                 <option value="email">Send email campaign</option>
                 <option value="data_export">Export data</option>
               </select></div>
-            <div class="field"><label for="fAmount">Max amount per action (₹)</label>
+            <div class="field"><label for="fAmount">Max amount per action (₹ INR)</label>
               <input type="number" id="fAmount" placeholder="e.g. 500" min="1" step="any">
               <div class="err" id="eAmount">Enter a max amount greater than 0.</div></div>
             <div class="field"><label for="fExpiry">Expires at</label>
               <input type="datetime-local" id="fExpiry">
               <div class="err" id="eExpiry">Pick an expiry in the future.</div></div>
             <button class="btn btn-primary" type="submit" style="width:100%">Generate signed mandate token</button>
+            <p class="mc-form-note">Sends <span class="mono">{agent, action, maxAmount, currency:"INR", expiryHours}</span> to the live API. The returned token is the credential — anyone holding it can present it until expiry, so share it only with that agent.</p>
           </form>
           <div class="code-box" id="codeBox">
             <div class="lbl" id="codeLbl">Signed mandate token — give this to your agent</div>
             <div class="code-val mono" id="codeVal" style="word-break:break-all"></div>
+            <p class="mc-token-meta" id="tokenMeta" aria-live="polite"></p>
             <div class="flex">
-              <button class="btn btn-sm" type="button" onclick="copyCode()">📋 Copy code</button>
+              <button class="btn btn-sm btn-primary" type="button" id="copyCodeBtn" onclick="copyCode()">📋 Copy token</button>
               <button class="btn btn-sm" type="button" onclick="fillVerify()">Test it in verifier →</button>
             </div>
           </div>
         </div>
 
-        <div class="card" style="background:var(--cream);border-radius:26px">
-          <h3 class="mb">2 · Verify simulator</h3>
-          <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">An agent asks: <em>"Can I do this?"</em> Signed tokens are checked by the live API (<span class="mono">POST /api/verify</span>); local MND- demo codes are checked locally and labeled LOCAL DEMO.</p>
+        <div class="card mc-how">
+          <h3 class="mb">How a mandate works</h3>
+          <ol class="mc-steps">
+            <li><strong>You set the scope.</strong> Agent + action + limit + expiry, nothing more.</li>
+            <li><strong>The API signs it.</strong> The token is <span class="mono">base64url(payload).base64url(HMAC-SHA256)</span> — tampering breaks the signature.</li>
+            <li><strong>The agent presents it</strong> before acting; <span class="mono">POST /api/verify</span> answers ALLOWED or BLOCKED with the exact reason.</li>
+            <li><strong>Every check is audited</strong> server-side (see Audit below) and mirrored in your local log.</li>
+          </ol>
+          <div class="mc-callout">
+            <strong>Honest limit:</strong> signed tokens stay valid until expiry. Local “Revoke” removes a token from this browser’s list; server-side revocation arrives with owner accounts (see API Keys). Keep expiries short.
+          </div>
+          <div class="flex mt">
+            <a class="btn btn-sm" href="docs.html">API docs</a>
+            <a class="btn btn-sm" href="security.html">Security model</a>
+            <a class="btn btn-sm" href="#verify">Go to verifier ↓</a>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="mt mb">Your mandates <span class="mc-subtle">(this browser)</span></h3>
+      <div id="mandateArea"></div>
+    </section>
+
+    <!-- ============ Verify ============ -->
+    <section class="mc-section" id="verify" aria-labelledby="verifyTitle">
+      <div class="mc-section-head">
+        <div><h2 id="verifyTitle">Verify</h2><p>An agent asks: <em>“Can I do this?”</em> Signed tokens are checked by the live API (<span class="mono">POST /api/verify</span>); local <span class="mono">MND-</span> demo codes are checked locally and labeled LOCAL DEMO.</p></div>
+        <span class="badge badge-live">LIVE API · LOCAL FALLBACK</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3 class="mb">Verification simulator</h3>
           <form id="verifyForm" novalidate>
             <div class="field"><label for="vCode">Mandate token (or local MND- demo code)</label>
               <input type="text" id="vCode" placeholder="Paste signed token, or MND-XXXXXX demo code" autocomplete="off">
@@ -101,100 +186,355 @@
                 <option value="email">Send email campaign</option>
                 <option value="data_export">Export data</option>
               </select></div>
-            <div class="field"><label for="vAmount">Amount (₹)</label>
+            <div class="field"><label for="vAmount">Amount (₹ INR)</label>
               <input type="number" id="vAmount" placeholder="e.g. 350" min="0" step="any">
               <div class="err" id="eVAmount">Enter an amount of 0 or more.</div></div>
             <button class="btn btn-primary" type="submit" style="width:100%">Run verification check</button>
+            <p class="mc-form-note">Sends <span class="mono">{token, action, amount, currency:"INR"}</span>. Try an amount above the mandate limit to see a BLOCKED verdict with its reason.</p>
           </form>
-          <div class="verdict" id="verdict"><div class="big" id="verdictBig"></div><p id="verdictWhy"></p></div>
+        </div>
+
+        <div class="card">
+          <h3 class="mb">Verdict</h3>
+          <div class="mc-verdict-empty" id="verdictEmpty">
+            <div class="big-ic" aria-hidden="true">⚖️</div>
+            <strong>No check run yet</strong>
+            <p>Create a mandate, tap “Test it in verifier”, then run the check — the verdict pill and reason will land here.</p>
+          </div>
+          <div class="verdict" id="verdict" aria-live="polite">
+            <span class="mc-verdict-pill" id="verdictPill">—</span>
+            <div class="big" id="verdictBig"></div>
+            <p id="verdictWhy"></p>
+          </div>
+          <ul class="mc-checklist">
+            <li>Signature valid (HMAC-SHA256, timing-safe compare)</li>
+            <li>Not expired · action matches · currency matches</li>
+            <li>Amount within the mandate’s max per action</li>
+            <li>Registry revocation checked when storage is configured</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Audit ============ -->
+    <section class="mc-section" id="audit" aria-labelledby="auditTitle">
+      <div class="mc-section-head">
+        <div><h2 id="auditTitle">Audit</h2><p>Server audit comes from the real API (<span class="mono">GET /api/audit</span>, newest first). Your local log below it is instant and browser-only.</p></div>
+        <div class="flex">
+          <span class="mc-subtle" id="serverAuditMeta" aria-live="polite"></span>
+          <button class="btn btn-sm" type="button" id="refreshAuditBtn">↻ Refresh server audit</button>
         </div>
       </div>
 
-      <h3 class="mt mb">Your mandates</h3>
-      <div id="mandateArea"></div>
+      <div class="card mc-audit-card">
+        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <h3>Server audit log</h3>
+          <span class="badge badge-live">GET /api/audit · LIVE</span>
+        </div>
+        <div id="serverAuditArea" aria-live="polite" aria-busy="true" style="margin-top:14px"></div>
+        <p class="mc-form-note">Entries are minimal by design: time, event, verdict, action, amount, currency and a short nonce — never the full token. New entries can take a few seconds to appear; use Refresh if a just-run check is missing.</p>
+      </div>
 
-      <h3 class="mt mb" id="activity">Audit log</h3>
+      <h3 class="mt mb">Local audit log <span class="mc-subtle">(this browser, instant)</span></h3>
       <div id="auditArea"></div>
       <div class="flex mt">
         <button class="btn btn-sm" type="button" onclick="loadDemo()">↺ Load sample DEMO data</button>
-        <button class="btn btn-sm" type="button" onclick="exportAudit()">⬇ Export audit log (JSON)</button>
+        <button class="btn btn-sm" type="button" onclick="exportAudit()">⬇ Export local audit (JSON)</button>
         <button class="btn btn-sm btn-danger" type="button" onclick="clearAll()">Clear all local data</button>
       </div>
-    </div>
+    </section>
 
-
-    <div class="card mt" id="usage">
-      <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <h3>📈 Usage this month</h3>
-        <span class="badge badge-demo">DEMO — LOCAL COUNT</span>
+    <!-- ============ API Keys ============ -->
+    <section class="mc-section" id="api-keys" aria-labelledby="apiKeysTitle">
+      <div class="mc-section-head">
+        <div><h2 id="apiKeysTitle">API Keys</h2><p>Owner accounts and scoped API keys are coming — they are not live yet, so this page will not mint pretend keys.</p></div>
+        <span class="badge badge-demo">COMING WITH OWNER ACCOUNTS</span>
       </div>
-      <div id="usageArea" style="margin-top:14px"></div>
-      <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Counted from your local audit log (checks run in this browser this calendar month). The 1,000-check quota bar is illustrative for the planned hosted plans — the local demo is not metered or billed.</p>
-    </div>
 
-    <div class="grid2 mt">
-      <div class="card" id="api-keys">
-        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <h3>🔑 API keys</h3>
-          <span class="badge badge-demo">DEMO KEYS — FAKE</span>
-        </div>
-        <p style="color:var(--muted);font-size:.9rem;margin:12px 0 16px">Preview of the planned hosted API. Keys generated here are <strong>fake demo keys</strong> — they authenticate nowhere and are stored only in this browser. Never paste a real secret here.</p>
-        <div class="field"><label for="keyName">Key name</label>
-          <input type="text" id="keyName" placeholder="e.g. RefundBot (DEMO)" maxlength="40" autocomplete="off">
-          <div class="err" id="eKeyName">Give the demo key a name (2–40 characters).</div></div>
-        <button class="btn btn-primary" type="button" style="width:100%" onclick="genDemoKey()">Generate DEMO key</button>
-        <div class="code-box" id="keyBox">
-          <div class="lbl">New DEMO key — fake, shown once here</div>
-          <div class="code-val mono" id="keyVal" style="word-break:break-all"></div>
-          <div class="flex">
-            <button class="btn btn-sm" type="button" onclick="copyDemoKey()">📋 Copy DEMO key</button>
+      <div class="grid2">
+        <div class="card">
+          <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <h3>🔑 API keys</h3>
+            <span class="badge badge-demo">NOT LIVE YET</span>
+          </div>
+          <p style="color:var(--muted);font-size:.94rem;margin:12px 0">Today there are <strong>no API keys to generate</strong>: the demo account lives only in this browser, and the live endpoints authenticate the <strong>signed mandate token itself</strong>, sent in the request body. Issuing keys now would be fake security, so we don’t.</p>
+          <ul class="mc-checklist">
+            <li>Planned: one scoped key per agent/app, shown once at creation</li>
+            <li>Planned: rotate &amp; revoke keys, server-side mandate revocation</li>
+            <li>Planned: per-key usage, rate limits and audit filtering</li>
+          </ul>
+          <button class="btn btn-primary" type="button" disabled aria-disabled="true" style="width:100%;opacity:.55;cursor:not-allowed">Generate API key — coming with owner accounts</button>
+          <p class="mc-form-note">Never paste a real secret from another service here. When owner accounts ship, keys will be created server-side and stored hashed — never in browser storage.</p>
+          <div class="mc-endpoints mono" aria-label="Live API endpoints">
+            <div><span>GET</span> /api/health</div>
+            <div><span>POST</span> /api/mandates</div>
+            <div><span>POST</span> /api/verify</div>
+            <div><span>GET</span> /api/audit?limit=50</div>
+          </div>
+          <div class="flex mt">
+            <a class="btn btn-sm" href="api.html">API reference</a>
+            <a class="btn btn-sm" href="developers.html">Developer guide</a>
           </div>
         </div>
-        <div id="keyArea" style="margin-top:16px"></div>
+
+        <div class="card" id="webhooks">
+          <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <h3>🪝 Webhook tester</h3>
+            <span class="badge badge-demo">SIMULATED — NO REQUEST SENT</span>
+          </div>
+          <p style="color:var(--muted);font-size:.94rem;margin:12px 0 16px">Preview of planned webhook delivery. This tester is a <strong>simulation only</strong>: it validates the URL format and logs a pretend delivery in your browser. <strong>No external request is ever sent</strong> to the URL you enter.</p>
+          <form id="webhookForm" novalidate>
+            <div class="field"><label for="whUrl">Endpoint URL (simulated target)</label>
+              <input type="text" inputmode="url" id="whUrl" placeholder="https://example.com/hooks/mandatecheck" autocomplete="off">
+              <div class="err" id="eWhUrl">Enter a valid http(s) URL to simulate against.</div></div>
+            <div class="field"><label for="whEvent">Event</label>
+              <select id="whEvent">
+                <option value="check.allowed">check.allowed</option>
+                <option value="check.blocked">check.blocked</option>
+                <option value="mandate.created">mandate.created</option>
+                <option value="mandate.revoked">mandate.revoked</option>
+              </select></div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Send test payload (simulated)</button>
+          </form>
+          <h3 class="mt mb" style="font-size:1rem">Delivery log (simulated)</h3>
+          <div id="whLog"></div>
+          <div class="flex mt">
+            <button class="btn btn-sm" type="button" onclick="clearWebhookLog()">Clear simulated log</button>
+          </div>
+        </div>
       </div>
 
-      <div class="card" id="webhooks">
-        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
-          <h3>🪝 Webhook tester</h3>
-          <span class="badge badge-demo">SIMULATED — NO REQUEST SENT</span>
-        </div>
-        <p style="color:var(--muted);font-size:.9rem;margin:12px 0 16px">Preview of planned webhook delivery. This tester is a <strong>simulation only</strong>: it validates the URL format and logs a pretend delivery in your browser. <strong>No external request is ever sent</strong> to the URL you enter.</p>
-        <form id="webhookForm" novalidate>
-          <div class="field"><label for="whUrl">Endpoint URL (simulated target)</label>
-            <input type="text" inputmode="url" id="whUrl" placeholder="https://example.com/hooks/mandatecheck" autocomplete="off">
-            <div class="err" id="eWhUrl">Enter a valid http(s) URL to simulate against.</div></div>
-          <div class="field"><label for="whEvent">Event</label>
-            <select id="whEvent">
-              <option value="check.allowed">check.allowed</option>
-              <option value="check.blocked">check.blocked</option>
-              <option value="mandate.created">mandate.created</option>
-              <option value="mandate.revoked">mandate.revoked</option>
-            </select></div>
-          <button class="btn btn-primary" type="submit" style="width:100%">Send test payload (simulated)</button>
-        </form>
-        <h3 class="mt mb" style="font-size:1rem">Delivery log (simulated)</h3>
-        <div id="whLog"></div>
-        <div class="flex mt">
-          <button class="btn btn-sm" type="button" onclick="clearWebhookLog()">Clear simulated log</button>
+      <div class="card mt">
+        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <h3>⚙️ Settings</h3>
+            <p style="color:var(--muted);font-size:.94rem;margin-top:6px">Profile name, blocked-check alerts, revoke confirmation and local data reset live on the settings page.</p>
+          </div>
+          <a class="btn btn-primary" href="settings.html">Open settings →</a>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="grid2 mt">
-      <div class="card"><h3 class="mb">Recent verification checks</h3><div id="dashRecent"></div></div>
-      <div class="card"><h3 class="mb">Quick actions</h3>
-        <div class="flex" style="flex-direction:column;align-items:stretch">
-          <a class="btn btn-primary" href="dashboard.html#tool">＋ Create / verify mandate</a>
-          <a class="btn" href="settings.html">⚙️ Account settings</a>
-          <a class="btn" href="pricing.html">💎 See pricing</a>
-          <a class="btn" href="security.html">🔒 Security model</a>
-          <button class="btn btn-danger" type="button" onclick="logout()">Log out</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script>
+/* Lane 4 dashboard shell wiring.
+   Create/verify themselves stay in app.js (the proven payloads):
+     POST /api/mandates {agent, action, maxAmount, currency:"INR", expiryHours}
+       -> 201 {token, mandate:{agent,action,maxAmount,currency,iat,exp,nonce}, expiresAt, stored, storage}
+     POST /api/verify   {token, action, amount, currency:"INR"}
+       -> 200 {verdict:"ALLOWED"|"BLOCKED", code, reason, registry, mandate|null}
+   This script only adds: GET /api/health status, GET /api/audit server table,
+   sidebar active state, verdict pill + token meta sync. It never re-sends a
+   create/verify request. */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return esc(iso || "—");
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " +
+      d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  function fmtAmt(n, cur) {
+    if (n == null || !isFinite(Number(n))) return "—";
+    var v = Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    return cur === "INR" ? "₹" + v : v + (cur ? " " + esc(cur) : "");
+  }
+  function getJson(path, timeoutMs) {
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 8000) : null;
+    return fetch(path, { headers: { "Accept": "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.json().catch(function () { return null; }).then(function (data) {
+          return { ok: r.ok, status: r.status, data: data };
+        });
+      }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  /* ---------- GET /api/health ---------- */
+  function setHealth(state, text) {
+    [["apiHealthDot", "apiHealthText"], ["sideHealthDot", "sideHealthText"]].forEach(function (ids) {
+      var dot = $(ids[0]), label = $(ids[1]);
+      if (dot) dot.className = "mc-health-dot is-" + state;
+      if (label) label.textContent = text;
+    });
+  }
+  function loadHealth() {
+    setHealth("loading", "Checking API…");
+    getJson("/api/health", 8000).then(function (res) {
+      var d = res.data;
+      if (res.ok && d && d.status === "ok") {
+        setHealth("ok", "API live · " + (d.storage || "stateless") + (d.version ? " · v" + d.version : ""));
+      } else {
+        setHealth("error", "API health HTTP " + res.status + " — tap to retry");
+      }
+    }).catch(function () {
+      setHealth("error", "API unreachable — local fallback only · tap to retry");
+    });
+  }
+  ["apiHealth", "sideHealth"].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener("click", function () { loadHealth(); loadServerAudit(); });
+  });
+
+  /* ---------- GET /api/audit?limit=50 ---------- */
+  var auditLoading = false;
+  function auditSkeleton() {
+    var rows = "";
+    for (var i = 0; i < 5; i++) rows += '<div class="mc-skel" aria-hidden="true"></div>';
+    return '<div class="mc-state"><p class="mc-subtle">Loading server audit from <span class="mono">GET /api/audit</span>…</p>' + rows + "</div>";
+  }
+  function auditError(title, detail) {
+    return '<div class="mc-state mc-state-error" role="alert"><div class="big-ic" aria-hidden="true">⚠️</div>' +
+      "<strong>" + esc(title) + "</strong><p>" + esc(detail) + "</p>" +
+      '<button class="btn btn-sm btn-primary" type="button" id="retryAuditBtn">Retry</button></div>';
+  }
+  function renderServerAudit(entries) {
+    var allowed = 0, blocked = 0, created = 0;
+    var rows = entries.map(function (e) {
+      var isCreate = e.event === "mandate_created";
+      var pill, amount;
+      if (isCreate) {
+        created++;
+        pill = '<span class="badge mc-badge-created">CREATED</span>';
+        amount = fmtAmt(e.maxAmount, e.currency);
+      } else if (e.verdict === "ALLOWED") {
+        allowed++;
+        pill = '<span class="badge badge-live">ALLOWED</span>';
+        amount = fmtAmt(e.amount, e.currency);
+      } else {
+        blocked++;
+        pill = '<span class="badge badge-revoked">BLOCKED</span>';
+        amount = fmtAmt(e.amount, e.currency);
+      }
+      var who = isCreate && e.agent ? '<div class="mc-subtle">' + esc(e.agent) + "</div>" : "";
+      return "<tr><td style='white-space:nowrap'>" + fmtTime(e.time) + "</td>" +
+        "<td><span class='mono'>" + esc(e.event || "verify") + "</span>" + who + "</td>" +
+        "<td>" + pill + "</td>" +
+        "<td>" + esc(e.action || "—") + "</td>" +
+        "<td>" + amount + "</td>" +
+        "<td class='mono'>" + esc(e.code || "—") + "</td>" +
+        "<td class='mono'>" + esc(e.nonce || "—") + "</td></tr>";
+    }).join("");
+    var meta = $("serverAuditMeta");
+    if (meta) meta.textContent = entries.length + " server events · " + allowed + " allowed · " +
+      blocked + " blocked · " + created + " created · refreshed " +
+      new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    return '<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Verdict</th>' +
+      "<th>Action</th><th>Amount</th><th>Code</th><th>Nonce</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+  function loadServerAudit() {
+    var area = $("serverAuditArea");
+    if (!area || auditLoading) return;
+    auditLoading = true;
+    area.setAttribute("aria-busy", "true");
+    if (!area.dataset.loaded) area.innerHTML = auditSkeleton();
+    var btn = $("refreshAuditBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "↻ Refreshing…"; }
+    getJson("/api/audit?limit=50", 10000).then(function (res) {
+      var d = res.data;
+      if (res.ok && d && Array.isArray(d.entries)) {
+        area.dataset.loaded = "1";
+        area.innerHTML = d.entries.length
+          ? renderServerAudit(d.entries)
+          : '<div class="mc-state"><div class="big-ic" aria-hidden="true">🧾</div><strong>No server audit entries yet</strong>' +
+            "<p>Create a mandate or run a verification — the server records it here. Your local log below updates instantly either way.</p></div>";
+        var meta = $("serverAuditMeta");
+        if (meta && !d.entries.length) meta.textContent = "0 server events";
+      } else if (res.status === 501) {
+        area.innerHTML = auditError("Server audit storage is not configured on this deployment.",
+          (d && d.message) || "GET /api/audit returned 501 (storage_not_configured). Signed-token verification still works statelessly; use the local log below.");
+      } else {
+        area.innerHTML = auditError("Could not load the server audit (HTTP " + res.status + ").",
+          (d && (d.message || d.error)) || "The audit endpoint did not return entries. Your local log below is unaffected.");
+      }
+    }).catch(function () {
+      area.innerHTML = auditError("Server audit unreachable.",
+        "GET /api/audit did not respond (offline or API down). Create/verify will use the labeled local demo fallback; your local log below is unaffected.");
+    }).then(function () {
+      auditLoading = false;
+      area.setAttribute("aria-busy", "false");
+      if (btn) { btn.disabled = false; btn.textContent = "↻ Refresh server audit"; }
+      var retry = $("retryAuditBtn");
+      if (retry) retry.addEventListener("click", loadServerAudit);
+    });
+  }
+  var refreshBtn = $("refreshAuditBtn");
+  if (refreshBtn) refreshBtn.addEventListener("click", loadServerAudit);
+
+  /* After a create/verify, the server audit write can lag a few seconds —
+     refresh twice, quietly. This listener never submits anything itself. */
+  ["createForm", "verifyForm"].forEach(function (id) {
+    var form = $(id);
+    if (!form) return;
+    form.addEventListener("submit", function () {
+      setTimeout(loadServerAudit, 1600);
+      setTimeout(loadServerAudit, 5200);
+    });
+  });
+
+  /* ---------- verdict pill + token meta sync (app.js owns the values) ---------- */
+  var verdict = $("verdict"), verdictBig = $("verdictBig"), pill = $("verdictPill"), verdictEmpty = $("verdictEmpty");
+  function syncVerdict() {
+    if (!verdict || !verdict.classList.contains("show")) return;
+    var allowed = verdict.classList.contains("ok");
+    if (pill) {
+      pill.textContent = allowed ? "✅ ALLOWED" : "⛔ BLOCKED";
+      pill.className = "mc-verdict-pill " + (allowed ? "is-allowed" : "is-blocked");
+    }
+    if (verdictEmpty) verdictEmpty.style.display = "none";
+  }
+  if (verdict && "MutationObserver" in window) {
+    new MutationObserver(syncVerdict).observe(verdict, { attributes: true, attributeFilter: ["class"] });
+    if (verdictBig) new MutationObserver(syncVerdict).observe(verdictBig, { childList: true, characterData: true, subtree: true });
+  }
+
+  var codeVal = $("codeVal"), tokenMeta = $("tokenMeta"), copyBtn = $("copyCodeBtn");
+  function syncToken() {
+    if (!codeVal || !tokenMeta) return;
+    var code = codeVal.textContent.trim();
+    if (!code) { tokenMeta.textContent = ""; return; }
+    var signed = code.indexOf(".") > 0 && code.length > 30;
+    tokenMeta.textContent = signed
+      ? "HMAC-SHA256 signed token · " + code.length + " characters · payload.signature — treat it like a password for this one scope."
+      : "Local demo code (API was unreachable) · not a signed token · valid only in this browser.";
+    if (copyBtn) copyBtn.textContent = signed ? "📋 Copy token" : "📋 Copy demo code";
+  }
+  if (codeVal && "MutationObserver" in window) {
+    new MutationObserver(syncToken).observe(codeVal, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- sidebar active section ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === id); });
+  }
+  links.forEach(function (a) {
+    a.addEventListener("click", function () { setActive(a.getAttribute("data-nav")); });
+  });
+  if ("IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-30% 0px -55% 0px" });
+    ["overview", "mandates", "verify", "audit", "api-keys"].forEach(function (id) {
+      var s = $(id);
+      if (s) seen.observe(s);
+    });
+  }
+  if (location.hash) setActive(location.hash.slice(1));
+
+  loadHealth();
+  loadServerAudit();
+})();
+</script>
 </body>
 </html>
