@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — MandateCheck</title>
 <meta name="description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="Dashboard — MandateCheck">
+<meta property="og:description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/dashboard.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Dashboard — MandateCheck">
+<meta name="twitter:description" content="Your MandateCheck dashboard: create mandates, verify agent actions, audit log, revoke instantly.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,6 +23,9 @@
     <a class="logo" href="index.html" style="margin-bottom:18px"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
     <a class="side-link on" href="dashboard.html">📊 Dashboard</a>
     <a class="side-link" href="dashboard.html#tool">🛡️ Tool</a>
+    <a class="side-link" href="dashboard.html#api-keys">🔑 API keys (DEMO)</a>
+    <a class="side-link" href="dashboard.html#webhooks">🪝 Webhooks (DEMO)</a>
+    <a class="side-link" href="security.html">🔒 Security</a>
     <a class="side-link" href="settings.html">⚙️ Settings</a>
     <button class="side-link" type="button" onclick="logout()">🚪 Logout</button>
     <div class="side-user"><b id="sideName">—</b><span id="sideEmail">—</span></div>
@@ -24,7 +35,7 @@
     <div class="topbar">
       <div>
         <h1 id="dashHello">Dashboard</h1>
-        <p>Your mandates, checks and account — all stored locally in this browser.</p>
+        <p>Mandate create/verify call the live API (signed tokens); your account, list and audit log are stored locally in this browser. API down? A labeled local demo fallback runs instead.</p>
       </div>
       <div class="flex">
         <span class="badge badge-demo">DEMO ACCOUNT · LOCAL ONLY</span>
@@ -37,7 +48,7 @@
     <div class="tool" id="tool">
       <div class="tool-head">
         <div><h2>🛡️ Mandate console</h2><p>Create mandates, run verification checks, inspect the audit log.</p></div>
-        <span class="badge badge-demo">DEMO — LOCAL ONLY</span>
+        <span class="badge badge-live">LIVE API · LOCAL FALLBACK</span>
       </div>
 
       <div class="grid2">
@@ -62,11 +73,11 @@
             <div class="field"><label for="fExpiry">Expires at</label>
               <input type="datetime-local" id="fExpiry">
               <div class="err" id="eExpiry">Pick an expiry in the future.</div></div>
-            <button class="btn btn-primary" type="submit" style="width:100%">Generate mandate code</button>
+            <button class="btn btn-primary" type="submit" style="width:100%">Generate signed mandate token</button>
           </form>
           <div class="code-box" id="codeBox">
-            <div class="lbl">Mandate code — give this to your agent</div>
-            <div class="code-val" id="codeVal"></div>
+            <div class="lbl" id="codeLbl">Signed mandate token — give this to your agent</div>
+            <div class="code-val mono" id="codeVal" style="word-break:break-all"></div>
             <div class="flex">
               <button class="btn btn-sm" type="button" onclick="copyCode()">📋 Copy code</button>
               <button class="btn btn-sm" type="button" onclick="fillVerify()">Test it in verifier →</button>
@@ -76,11 +87,11 @@
 
         <div class="card" style="background:var(--cream);border-radius:26px">
           <h3 class="mb">2 · Verify simulator</h3>
-          <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Simulate an agent asking: <em>"Can I do this?"</em> The check runs against your mandates.</p>
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">An agent asks: <em>"Can I do this?"</em> Signed tokens are checked by the live API (<span class="mono">POST /api/verify</span>); local MND- demo codes are checked locally and labeled LOCAL DEMO.</p>
           <form id="verifyForm" novalidate>
-            <div class="field"><label for="vCode">Mandate code</label>
-              <input type="text" id="vCode" placeholder="MND-XXXXXX" autocomplete="off" style="text-transform:uppercase">
-              <div class="err" id="eCode">Enter a mandate code.</div></div>
+            <div class="field"><label for="vCode">Mandate token (or local MND- demo code)</label>
+              <input type="text" id="vCode" placeholder="Paste signed token, or MND-XXXXXX demo code" autocomplete="off">
+              <div class="err" id="eCode">Enter a mandate token or demo code.</div></div>
             <div class="field"><label for="vAction">Action the agent wants to do</label>
               <select id="vAction">
                 <option value="refund">Issue refund</option>
@@ -111,6 +122,64 @@
       </div>
     </div>
 
+
+    <div class="card mt" id="usage">
+      <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <h3>📈 Usage this month</h3>
+        <span class="badge badge-demo">DEMO — LOCAL COUNT</span>
+      </div>
+      <div id="usageArea" style="margin-top:14px"></div>
+      <p style="color:var(--dim);font-size:.85rem;margin-top:10px">Counted from your local audit log (checks run in this browser this calendar month). The 1,000-check quota bar is illustrative for the planned hosted plans — the local demo is not metered or billed.</p>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="card" id="api-keys">
+        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <h3>🔑 API keys</h3>
+          <span class="badge badge-demo">DEMO KEYS — FAKE</span>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin:12px 0 16px">Preview of the planned hosted API. Keys generated here are <strong>fake demo keys</strong> — they authenticate nowhere and are stored only in this browser. Never paste a real secret here.</p>
+        <div class="field"><label for="keyName">Key name</label>
+          <input type="text" id="keyName" placeholder="e.g. RefundBot (DEMO)" maxlength="40" autocomplete="off">
+          <div class="err" id="eKeyName">Give the demo key a name (2–40 characters).</div></div>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="genDemoKey()">Generate DEMO key</button>
+        <div class="code-box" id="keyBox">
+          <div class="lbl">New DEMO key — fake, shown once here</div>
+          <div class="code-val mono" id="keyVal" style="word-break:break-all"></div>
+          <div class="flex">
+            <button class="btn btn-sm" type="button" onclick="copyDemoKey()">📋 Copy DEMO key</button>
+          </div>
+        </div>
+        <div id="keyArea" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card" id="webhooks">
+        <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <h3>🪝 Webhook tester</h3>
+          <span class="badge badge-demo">SIMULATED — NO REQUEST SENT</span>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin:12px 0 16px">Preview of planned webhook delivery. This tester is a <strong>simulation only</strong>: it validates the URL format and logs a pretend delivery in your browser. <strong>No external request is ever sent</strong> to the URL you enter.</p>
+        <form id="webhookForm" novalidate>
+          <div class="field"><label for="whUrl">Endpoint URL (simulated target)</label>
+            <input type="text" inputmode="url" id="whUrl" placeholder="https://example.com/hooks/mandatecheck" autocomplete="off">
+            <div class="err" id="eWhUrl">Enter a valid http(s) URL to simulate against.</div></div>
+          <div class="field"><label for="whEvent">Event</label>
+            <select id="whEvent">
+              <option value="check.allowed">check.allowed</option>
+              <option value="check.blocked">check.blocked</option>
+              <option value="mandate.created">mandate.created</option>
+              <option value="mandate.revoked">mandate.revoked</option>
+            </select></div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Send test payload (simulated)</button>
+        </form>
+        <h3 class="mt mb" style="font-size:1rem">Delivery log (simulated)</h3>
+        <div id="whLog"></div>
+        <div class="flex mt">
+          <button class="btn btn-sm" type="button" onclick="clearWebhookLog()">Clear simulated log</button>
+        </div>
+      </div>
+    </div>
+
     <div class="grid2 mt">
       <div class="card"><h3 class="mb">Recent verification checks</h3><div id="dashRecent"></div></div>
       <div class="card"><h3 class="mb">Quick actions</h3>
@@ -118,6 +187,7 @@
           <a class="btn btn-primary" href="dashboard.html#tool">＋ Create / verify mandate</a>
           <a class="btn" href="settings.html">⚙️ Account settings</a>
           <a class="btn" href="pricing.html">💎 See pricing</a>
+          <a class="btn" href="security.html">🔒 Security model</a>
           <button class="btn btn-danger" type="button" onclick="logout()">Log out</button>
         </div>
       </div>
