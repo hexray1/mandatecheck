@@ -3,15 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guides — MandateCheck</title>
+<title>AI Agent Permission Guides — MandateCheck</title>
 <meta name="description" content="Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Guides — MandateCheck">
+<meta property="og:title" content="AI Agent Permission Guides — MandateCheck">
 <meta property="og:description" content="Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/guides.html">
 <meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/guides.html">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="MandateCheck">
+<meta name="twitter:title" content="AI Agent Permission Guides — MandateCheck">
+<meta name="twitter:description" content="Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "AI Agent Permission Guides \u2014 MandateCheck",
+  "description": "Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.",
+  "url": "https://mandatecheck-nine.vercel.app/guides.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "MandateCheck",
+    "url": "https://mandatecheck-nine.vercel.app/"
+  },
+  "hasPart": [
+    {
+      "@type": "Article",
+      "headline": "How to give an AI agent payment permission safely",
+      "url": "https://mandatecheck-nine.vercel.app/guide-agent-payment-permission.html"
+    },
+    {
+      "@type": "Article",
+      "headline": "Preventing AI agent fraud and runaway actions",
+      "url": "https://mandatecheck-nine.vercel.app/guide-ai-agent-fraud-prevention.html"
+    },
+    {
+      "@type": "Article",
+      "headline": "What is a mandate token? A plain-language explainer",
+      "url": "https://mandatecheck-nine.vercel.app/guide-mandate-token-explained.html"
+    }
+  ]
+}
+</script>
 <style>
 .guide-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-24px 0 34px}
 .guide-meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:650;color:var(--muted)}
@@ -27,6 +63,36 @@
 .read-more a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font-weight:750}
 .read-more a small{display:block;color:var(--muted);font-weight:550;margin-top:4px}
 @media(max-width:640px){.read-more{grid-template-columns:1fr}}
+
+.breadcrumb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:.86rem;color:var(--dim);margin-bottom:18px}
+.breadcrumb a{color:var(--muted);font-weight:650}
+.breadcrumb a:hover{color:var(--violet)}
+.toc{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin:0 0 22px}
+.toc h2{font-size:.8rem!important;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px!important}
+.toc ol{margin:0 0 0 20px;color:var(--muted);font-size:.95rem}
+.toc li{margin-bottom:6px}
+.toc a{color:var(--muted);font-weight:600}
+.toc a:hover{color:var(--violet)}
+.prose h2{scroll-margin-top:96px}
+.key-points{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1.5px solid #ddd6fe;border-radius:18px;padding:18px 22px;margin:0 0 22px}
+.key-points h2{margin-top:0!important;font-size:1rem!important}
+.key-points ul{margin-bottom:0}
+.card-meta{font-size:.82rem;color:var(--dim);font-weight:650;margin-bottom:12px}
+.guide-card ul{margin:0 0 18px 18px;color:var(--muted);font-size:.92rem}
+.guide-card li{margin-bottom:5px}
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+
+footer{padding:56px 0 34px;margin-top:64px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:38px;text-align:left}
+.foot-brand p{color:var(--muted);font-size:.92rem;margin-top:12px;max-width:320px}
+.foot-col h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.foot-col a{display:block;color:var(--muted);font-weight:600;font-size:.93rem;padding:4px 0}
+.foot-col a:hover{color:var(--violet)}
+.foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--dim);font-size:.86rem}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:650;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -35,7 +101,7 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
-    <a href="guides.html" class="on">Guides</a>
+    <a href="guides.html" class="on" aria-current="page">Guides</a>
     <a href="docs.html">Docs</a>
     <a href="use-cases.html">Use cases</a>
     <a href="pricing.html">Pricing</a>
@@ -52,6 +118,7 @@
 
 <main>
   <section class="page-hero"><div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><span aria-current="page">Guides</span></nav>
     <div class="sec-tag">Guides</div>
     <h1 class="sec-title">Agent permission, explained plainly</h1>
     <p class="sec-sub">Three short, practical guides on giving AI agents limits they cannot talk their way past — no hype, no invented statistics, just the mechanics.</p>
@@ -59,53 +126,82 @@
       <div class="card guide-card">
         <div class="icon">💳</div>
         <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">PAYMENTS</span>
-        <h3>How to give an AI agent payment permission safely</h3>
+        <h3></h3>
+        <div class="card-meta">5 min read · Payments · Checklist included</div>
+        <ul><li>Why prompts cannot enforce a spending cap</li><li>The four parts of a payment mandate</li><li>Approval thresholds and audit logs</li></ul>
         <p>Why a prompt instruction is not a spending limit, and how scoped amounts, expiry, approval thresholds and a pre-action check turn "please don't overspend" into something enforceable.</p>
         <a class="btn btn-sm" href="guide-agent-payment-permission.html">Read the guide →</a>
       </div>
       <div class="card guide-card">
         <div class="icon">🛡️</div>
         <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">SECURITY</span>
-        <h3>Preventing AI agent fraud and runaway actions</h3>
+        <h3></h3>
+        <div class="card-meta">6 min read · Security · Checklist included</div>
+        <ul><li>Injection, leaked keys, loops and stale access</li><li>Least privilege verified outside the agent</li><li>Revocation and logs that contain incidents</li></ul>
         <p>Prompt injection, leaked keys, looping agents and honest mistakes: the failure modes behind agent incidents, and the layered controls — least privilege, revocation, audit logs — that contain them.</p>
         <a class="btn btn-sm" href="guide-ai-agent-fraud-prevention.html">Read the guide →</a>
       </div>
       <div class="card guide-card">
         <div class="icon">🎟️</div>
         <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">CONCEPTS</span>
-        <h3>What is a mandate token? A plain-language explainer</h3>
+        <h3></h3>
+        <div class="card-meta">5 min read · Concepts · Checklist included</div>
+        <ul><li>Mandate token vs API key vs OAuth token</li><li>The fields a mandate carries</li><li>How ALLOWED / BLOCKED verification works</li></ul>
         <p>How a mandate token differs from an API key and an OAuth token, what fields it carries, how verification returns ALLOWED or BLOCKED, and why expiry and revocation matter.</p>
         <a class="btn btn-sm" href="guide-mandate-token-explained.html">Read the guide →</a>
       </div>
     </div>
     <div class="card prose" style="margin-top:22px">
+      <h2>Start here: a suggested reading path</h2>
+      <ol style="margin:0 0 14px 20px;color:var(--muted);font-size:.96rem">
+        <li style="margin-bottom:7px"><strong>New to the idea?</strong> Read <a href="guide-mandate-token-explained.html">what a mandate token is</a> first — five minutes on the core concept.</li>
+        <li style="margin-bottom:7px"><strong>Letting an agent spend?</strong> Continue with <a href="guide-agent-payment-permission.html">payment permission</a> for caps, expiry and approval thresholds.</li>
+        <li style="margin-bottom:7px"><strong>Running agents in production?</strong> Finish with <a href="guide-ai-agent-fraud-prevention.html">fraud prevention</a> for injection, loops, revocation and audit discipline.</li>
+      </ol>
+      <p>Reading times are estimates for an average reader. These guides contain no invented statistics: every amount shown is an illustrative example you set yourself, and planned features are labeled planned.</p>
+    </div>
+    <div class="card prose" style="margin-top:22px">
       <h2>How to use these guides</h2>
-      <p>Each guide stands alone and ends with a checklist you can apply to your own agent setup today, whether or not you use MandateCheck. They describe the permission model honestly: MandateCheck is currently an idea-stage, in-browser demo, so the guides separate what the demo does now from what a production, server-side setup should do.</p>
+      <p>Each guide stands alone and ends with a checklist you can apply to your own agent setup today, whether or not you use MandateCheck. They describe the permission model honestly: MandateCheck is currently idea-stage: your account and audit log stay in your browser, mandate creation and verification use the live signed-token API, and a fuller hosted API is planned — so the guides separate what works today from what a production setup should do.</p>
       <p>For worked scenarios, see <a href="use-cases.html">use cases</a>. For the exact verification flow, see the <a href="docs.html">docs</a>. Common questions are answered in the <a href="faq.html">FAQ</a>.</p>
-      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Try the free demo →</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="docs.html">Read the docs</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
+      <a href="index.html">Home</a>
       <a href="index.html#features">Features</a>
       <a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a>
+      <a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a>
+      <a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="guides.html">Guides</a>
+      <a href="security.html">Security</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
       <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
       <a href="signup.html">Sign up free</a>
       <a href="login.html">Log in</a>
-    </div>
-    <div class="foot-col"><h4>Learn</h4>
-      <a href="guides.html">Guides</a>
-      <a href="docs.html">Docs</a>
-      <a href="use-cases.html">Use cases</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
       <a href="terms.html">Terms of Service</a>
@@ -115,7 +211,7 @@
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Demo / idea stage — signed-token API live; paid plans are planned, not live yet.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
