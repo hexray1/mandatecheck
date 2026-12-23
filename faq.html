@@ -4,17 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FAQ — MandateCheck</title>
-<meta name="description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revoke, and pricing.">
+<meta name="description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revocation limits, and pricing.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/faq.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="FAQ — MandateCheck">
-<meta property="og:description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revoke, and pricing.">
+<meta property="og:description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revocation limits, and pricing.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/faq.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="FAQ — MandateCheck">
-<meta name="twitter:description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revoke, and pricing.">
+<meta name="twitter:description" content="MandateCheck FAQ: what a mandate is, how ALLOWED/BLOCKED verification works, where demo data is stored, revocation limits, and pricing.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Lane 8 page-local: mega footer + info-page components (styles.css untouched) */
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 22px}
+@media(max-width:720px){.info-grid{grid-template-columns:1fr}}
+.info-grid .card{padding:20px}.info-grid .k{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.info-grid .v{font-weight:800;font-size:1.02rem;margin-bottom:4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:650;color:var(--muted)}
+.toc a:hover{color:var(--violet);border-color:var(--violet2)}
+.callout{background:var(--lilac);border:1px solid #ddd6fe;border-radius:18px;padding:16px 18px;margin:0 0 20px;font-size:.95rem}
+.callout.warn{background:var(--amber-bg);border-color:#fde68a;color:#92400e}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 16px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tbl td{color:var(--muted)}.tbl td strong{color:var(--ink)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.status-row:last-child{border-bottom:none}
+.status-row .name{font-weight:750}.status-row .desc{color:var(--muted);font-size:.9rem}
+.dot-live,.dot-plan,.dot-check{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.dot-live{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.dot-plan{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.dot-check{background:var(--dim);box-shadow:0 0 0 4px #eee7d8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:26px}
+.tl-item{position:relative;margin-bottom:30px}
+.tl-item::before{content:"";position:absolute;left:-35px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px var(--lilac)}
+.tl-item.plan::before{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.tl-date{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.big404{font-size:clamp(5rem,16vw,9rem);font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;background:linear-gradient(92deg,#7c3aed,#c026d3 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:620px){.link-grid{grid-template-columns:1fr}}
+.link-grid a.card{display:block;color:inherit;transition:.18s}.link-grid a.card:hover{transform:translateY(-2px);border-color:var(--violet2)}
+.faq-cat{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:26px 0 12px}
+.char-count{font-size:.8rem;color:var(--dim);text-align:right;margin-top:4px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What exactly is a mandate?", "acceptedAnswer": {"@type": "Answer", "text": "A mandate is an explicit, scoped permission: one agent, one allowed action, a maximum amount per action, and an expiry time. The signed mandate token is what the agent presents before acting \u2014 like a permission slip from its owner."}}, {"@type": "Question", "name": "How does verification work?", "acceptedAnswer": {"@type": "Answer", "text": "Before acting, the agent's intended action is checked against the mandate: is the token signature valid, is it expired, does the action match, is the amount within the limit? Any failure returns BLOCKED with the exact reason; a pass returns ALLOWED. Every check is written to the audit log."}}, {"@type": "Question", "name": "Why not just put the rule in the prompt?", "acceptedAnswer": {"@type": "Answer", "text": "A prompt is advice, not enforcement. It cannot stop a confused or manipulated agent, it leaves no proof afterwards, and revoking it means editing prompts and rotating shared keys. A mandate is checked outside the agent and every verdict is logged."}}, {"@type": "Question", "name": "Is this real or a demo?", "acceptedAnswer": {"@type": "Answer", "text": "Both, honestly labeled. Mandate creation and verification call the live signed-token API (POST /api/mandates, POST /api/verify), with mandate registry and audit records in Cloudflare KV. Your demo account, mandate list and audit view stay in your browser \u2014 there is no server account yet. Sample records are labeled DEMO, and if the API is unreachable the dashboard says so and uses a labeled local fallback."}}, {"@type": "Question", "name": "Where is my account stored?", "acceptedAnswer": {"@type": "Answer", "text": "In your browser's localStorage on this device only: name, email and a demo-grade hash of your password (never the plain password). Clearing browser data removes it. Server-side accounts are planned \u2014 see the status page."}}, {"@type": "Question", "name": "Can I use this with my real agents today?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for evaluation: POST /api/mandates issues a signed token and POST /api/verify checks it server-side, no API key needed today. Read the API reference first, and note the limits below before relying on it for real money."}}, {"@type": "Question", "name": "What happens when I revoke a mandate?", "acceptedAnswer": {"@type": "Answer", "text": "In the dashboard, revocation is instant for local checks: the next verification returns BLOCKED with the reason \u201crevoked by the owner\u201d, and the attempt is logged. Server-side revocation of already-issued signed tokens is still planned \u2014 until then, a signed token remains valid until it expires, so keep expiries short."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "The demo and the current API are free. Planned hosted tiers (Team, and custom Scale) are shown on the pricing page but are not purchasable yet \u2014 no payment has ever been collected, and no card is ever asked for today."}}, {"@type": "Question", "name": "When will paid plans and accounts launch?", "acceptedAnswer": {"@type": "Answer", "text": "After server-side accounts, API keys and revocation are real. The changelog records what has actually shipped; the status page shows what is live versus planned. We publish dates there when they are real, not before."}}]}</script>
 </head>
 <body>
 <div class="glow"></div>
@@ -22,8 +63,11 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html">Developers</a>
     <a href="pricing.html">Pricing</a>
-    <a href="faq.html" class="on">FAQ</a>
+    <a href="faq.html" class="on" aria-current="page">FAQ</a>
     <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
   </div>
@@ -38,8 +82,19 @@
   <section class="page-hero"><div class="wrap" style="max-width:780px">
     <div class="sec-tag">FAQ</div>
     <h1 class="sec-title">Questions, straight answers</h1>
-    <p class="sec-sub">What a mandate is, how verification works, what the demo really does with your data, and what it costs.</p>
-    <div id="faqList"></div>
+    <p class="sec-sub">What a mandate is, how verification works, what the product really does with your data, and what it costs.</p>
+    <div class="faq-cat">The basics</div>
+    <div class="faq-item" id="faqItem0"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns0" onclick="toggleInfoFaq(0)">What exactly is a mandate?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns0">A mandate is an explicit, scoped permission: one agent, one allowed action, a maximum amount per action, and an expiry time. The signed mandate token is what the agent presents before acting — like a permission slip from its owner.</div></div>
+    <div class="faq-item" id="faqItem1"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns1" onclick="toggleInfoFaq(1)">How does verification work?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns1">Before acting, the agent's intended action is checked against the mandate: is the token signature valid, is it expired, does the action match, is the amount within the limit? Any failure returns BLOCKED with the exact reason; a pass returns ALLOWED. Every check is written to the audit log.</div></div>
+    <div class="faq-item" id="faqItem2"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns2" onclick="toggleInfoFaq(2)">Why not just put the rule in the prompt?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns2">A prompt is advice, not enforcement. It cannot stop a confused or manipulated agent, it leaves no proof afterwards, and revoking it means editing prompts and rotating shared keys. A mandate is checked outside the agent and every verdict is logged.</div></div>
+    <div class="faq-cat">The product today</div>
+    <div class="faq-item" id="faqItem3"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns3" onclick="toggleInfoFaq(3)">Is this real or a demo?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns3">Both, honestly labeled. Mandate creation and verification call the live signed-token API (POST /api/mandates, POST /api/verify), with mandate registry and audit records in Cloudflare KV. Your demo account, mandate list and audit view stay in your browser — there is no server account yet. Sample records are labeled DEMO, and if the API is unreachable the dashboard says so and uses a labeled local fallback.</div></div>
+    <div class="faq-item" id="faqItem4"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns4" onclick="toggleInfoFaq(4)">Where is my account stored?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns4">In your browser's localStorage on this device only: name, email and a demo-grade hash of your password (never the plain password). Clearing browser data removes it. Server-side accounts are planned — see the status page.</div></div>
+    <div class="faq-item" id="faqItem5"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns5" onclick="toggleInfoFaq(5)">Can I use this with my real agents today?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns5">Yes, for evaluation: POST /api/mandates issues a signed token and POST /api/verify checks it server-side, no API key needed today. Read the API reference first, and note the limits below before relying on it for real money.</div></div>
+    <div class="faq-item" id="faqItem6"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns6" onclick="toggleInfoFaq(6)">What happens when I revoke a mandate?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns6">In the dashboard, revocation is instant for local checks: the next verification returns BLOCKED with the reason “revoked by the owner”, and the attempt is logged. Server-side revocation of already-issued signed tokens is still planned — until then, a signed token remains valid until it expires, so keep expiries short.</div></div>
+    <div class="faq-cat">Pricing & plans</div>
+    <div class="faq-item" id="faqItem7"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns7" onclick="toggleInfoFaq(7)">What does it cost?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns7">The demo and the current API are free. Planned hosted tiers (Team, and custom Scale) are shown on the pricing page but are not purchasable yet — no payment has ever been collected, and no card is ever asked for today.</div></div>
+    <div class="faq-item" id="faqItem8"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faqAns8" onclick="toggleInfoFaq(8)">When will paid plans and accounts launch?<span class="chev" aria-hidden="true">▾</span></button><div class="faq-a" id="faqAns8">After server-side accounts, API keys and revocation are real. The changelog records what has actually shipped; the status page shows what is live versus planned. We publish dates there when they are real, not before.</div></div>
     <div class="card mt" style="text-align:center">
       <h3>Still have a question?</h3>
       <p style="margin-bottom:18px">Send it through the contact page, or just try the demo — it answers most questions faster than we can.</p>
@@ -49,35 +104,43 @@
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="index.html">Home</a><a href="index.html#features">Features</a><a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a><a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a><a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a><a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a><a href="guides.html">Guides</a><a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+      <a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a><a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Idea stage — live API, no paying customers yet, paid plans planned.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
+<script>
+function toggleInfoFaq(i){var el=document.getElementById("faqItem"+i);if(!el)return;
+  var open=el.classList.toggle("open");
+  var btn=el.querySelector(".faq-q");if(btn)btn.setAttribute("aria-expanded",open?"true":"false");}
+toggleInfoFaq(0);
+</script>
 </body>
 </html>
