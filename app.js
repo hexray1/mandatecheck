@@ -1,8 +1,10 @@
 "use strict";
-/* MandateCheck — shared app logic (multi-page demo).
-   Everything runs locally in the browser (localStorage, same origin
-   across index/signup/login/dashboard/pricing/settings pages).
-   No server, no data leaves the device. Sample records are labeled DEMO. */
+/* MandateCheck — shared app logic.
+   Dashboard mandate create/verify call the real serverless API
+   (POST /api/mandates -> HMAC-signed token, POST /api/verify -> verdict).
+   If the API is unreachable, both fall back to a clearly labeled LOCAL
+   DEMO check. Account, mandate list and audit log are stored locally
+   (localStorage). Sample records are labeled DEMO. */
 var LS = { user: "mc_user", session: "mc_session", auth: "mc_auth", mandates: "mc_mandates", audit: "mc_audit", settings: "mc_settings" };
 function load(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
 function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { toast("Storage full or blocked — data could not be saved."); } }
@@ -128,6 +130,33 @@ function genCode() {
   return mandates.some(function (m) { return m.code === code; }) ? genCode() : code;
 }
 function mandateStatus(m) { if (m.revoked) return "revoked"; if (Date.now() > m.expiry) return "expired"; return "active"; }
+function isToken(code) { return typeof code === "string" && code.indexOf(".") > 0 && code.length > 30; }
+function shortCode(code) { code = String(code || ""); return code.length > 22 ? code.slice(0, 14) + "…" + code.slice(-6) : code; }
+function apiPost(path, body) {
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+  return fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function (r) {
+    if (timer) clearTimeout(timer);
+    return r.json().catch(function () { return null; }).then(function (data) {
+      if (!r.ok || !data) throw new Error("API HTTP " + r.status);
+      return data;
+    });
+  }, function (e) { if (timer) clearTimeout(timer); throw e; });
+}
+function localVerify(code, action, amount) {
+  var m = mandates.find(function (x) { return x.code === code; });
+  if (!m) return { allowed: false, agent: "—", reason: "Mandate code " + shortCode(code) + " not found locally. Unknown codes are always blocked." };
+  if (m.revoked) return { allowed: false, agent: m.agent, reason: "Mandate " + shortCode(code) + " was revoked by the owner. " + m.agent + " can no longer act under it." };
+  if (Date.now() > m.expiry) return { allowed: false, agent: m.agent, reason: "Mandate " + shortCode(code) + " expired on " + fmtDate(m.expiry) + ". Create a fresh mandate to continue." };
+  if (m.action !== action) return { allowed: false, agent: m.agent, reason: m.agent + " is only allowed to \"" + (ACTIONS[m.action] || m.action) + "\", not \"" + (ACTIONS[action] || action) + "\"." };
+  if (amount > m.maxAmount) return { allowed: false, agent: m.agent, reason: fmtMoney(amount) + " exceeds the mandate limit of " + fmtMoney(m.maxAmount) + " per action." };
+  return { allowed: true, agent: m.agent, reason: m.agent + " may " + (ACTIONS[action] || action).toLowerCase() + " up to " + fmtMoney(m.maxAmount) + " until " + fmtDate(m.expiry) + ". This " + fmtMoney(amount) + " action is within scope." };
+}
 
 function initTool() {
   var createForm = document.getElementById("createForm");
@@ -153,41 +182,71 @@ function initTool() {
     ok = fieldErr("eAmount", !(amount > 0)) && ok;
     ok = fieldErr("eExpiry", !(expiry > Date.now())) && ok;
     if (!ok) { toast("Please fix the highlighted fields."); return; }
-    var m = { code: genCode(), agent: agent, action: action, maxAmount: amount, expiry: expiry, createdAt: Date.now(), revoked: false, demo: false };
-    mandates.unshift(m); persist(); lastCode = m.code;
-    document.getElementById("codeVal").textContent = m.code;
-    document.getElementById("codeBox").classList.add("show");
-    renderMandates(); renderDashboardStats();
-    toast("Mandate created for " + agent + ": " + m.code);
+    var btn = createForm.querySelector("button[type=submit]");
+    if (btn) { btn.disabled = true; btn.textContent = "Creating via API…"; }
+    function done(m, sourceLabel) {
+      mandates.unshift(m); persist(); lastCode = m.code;
+      document.getElementById("codeVal").textContent = m.code;
+      var lbl = document.getElementById("codeLbl");
+      if (lbl) lbl.textContent = sourceLabel;
+      document.getElementById("codeBox").classList.add("show");
+      renderMandates(); renderDashboardStats();
+      if (btn) { btn.disabled = false; btn.textContent = "Generate signed mandate token"; }
+    }
+    var expiryHours = Math.max(0.01, (expiry - Date.now()) / 3600000);
+    apiPost("/api/mandates", { agent: agent, action: action, maxAmount: amount, currency: "INR", expiryHours: expiryHours })
+      .then(function (data) {
+        if (!data.token) throw new Error("No token in API response");
+        var expMs = data.expiresAt ? new Date(data.expiresAt).getTime() : expiry;
+        done({ code: data.token, token: data.token, agent: agent, action: action, maxAmount: amount, expiry: expMs, createdAt: Date.now(), revoked: false, demo: false, source: "api" },
+          "Signed mandate token — issued by live API (POST /api/mandates). Give this to your agent:");
+        toast("Live API issued a signed mandate token for " + agent + ".");
+      })
+      .catch(function () {
+        var m = { code: genCode(), agent: agent, action: action, maxAmount: amount, expiry: expiry, createdAt: Date.now(), revoked: false, demo: true, source: "local-fallback" };
+        done(m, "LOCAL DEMO FALLBACK — API unreachable, so this is a local demo code only (not a signed token):");
+        toast("API unreachable — created a LOCAL DEMO code instead: " + m.code);
+      });
   });
 
   if (verifyForm) verifyForm.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    var code = document.getElementById("vCode").value.trim().toUpperCase();
+    var raw = document.getElementById("vCode").value.trim();
+    var code = /^mnd-/i.test(raw) ? raw.toUpperCase() : raw; /* tokens are case-sensitive */
     var action = document.getElementById("vAction").value;
     var amount = parseFloat(document.getElementById("vAmount").value);
     var ok = true;
     ok = fieldErr("eCode", code.length < 4) && ok;
     ok = fieldErr("eVAmount", !(amount >= 0)) && ok;
     if (!ok) { toast("Please fix the highlighted fields."); return; }
-    var m = mandates.find(function (x) { return x.code === code; });
-    var allowed = false, reason = "";
-    if (!m) { reason = "Mandate code " + code + " not found. Unknown codes are always blocked."; }
-    else if (m.revoked) { reason = "Mandate " + code + " was revoked by the owner. " + m.agent + " can no longer act under it."; }
-    else if (Date.now() > m.expiry) { reason = "Mandate " + code + " expired on " + fmtDate(m.expiry) + ". Create a fresh mandate to continue."; }
-    else if (m.action !== action) { reason = m.agent + " is only allowed to \"" + (ACTIONS[m.action] || m.action) + "\", not \"" + (ACTIONS[action] || action) + "\"."; }
-    else if (amount > m.maxAmount) { reason = fmtMoney(amount) + " exceeds the mandate limit of " + fmtMoney(m.maxAmount) + " per action."; }
-    else { allowed = true; reason = m.agent + " may " + (ACTIONS[action] || action).toLowerCase() + " up to " + fmtMoney(m.maxAmount) + " until " + fmtDate(m.expiry) + ". This " + fmtMoney(amount) + " action is within scope."; }
-    audit.unshift({ ts: Date.now(), code: code, agent: m ? m.agent : "—", action: action, amount: amount, verdict: allowed ? "ALLOWED" : "BLOCKED", reason: reason });
-    if (audit.length > 200) audit = audit.slice(0, 200);
-    persist(); renderAudit(); renderDashboardStats(); renderRecent();
-    var v = document.getElementById("verdict");
-    v.className = "verdict show " + (allowed ? "ok" : "no");
-    document.getElementById("verdictBig").textContent = allowed ? "✅ ALLOWED" : "⛔ BLOCKED";
-    document.getElementById("verdictWhy").textContent = reason;
-    if (!allowed && settings.alerts) toast("⛔ BLOCKED: " + reason);
+    var btn = verifyForm.querySelector("button[type=submit]");
+    function show(allowed, reason, agentName, sourceLabel) {
+      audit.unshift({ ts: Date.now(), code: code, agent: agentName || "—", action: action, amount: amount, verdict: allowed ? "ALLOWED" : "BLOCKED", reason: reason, source: sourceLabel });
+      if (audit.length > 200) audit = audit.slice(0, 200);
+      persist(); renderAudit(); renderDashboardStats(); renderRecent();
+      var v = document.getElementById("verdict");
+      v.className = "verdict show " + (allowed ? "ok" : "no");
+      document.getElementById("verdictBig").textContent = (allowed ? "✅ ALLOWED" : "⛔ BLOCKED") + " · " + sourceLabel;
+      document.getElementById("verdictWhy").textContent = reason;
+      if (btn) { btn.disabled = false; btn.textContent = "Run verification check"; }
+      if (!allowed && settings.alerts) toast("⛔ BLOCKED: " + reason);
+    }
+    if (!isToken(code)) {
+      var local = localVerify(code, action, amount);
+      show(local.allowed, local.reason, local.agent, "LOCAL DEMO");
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Verifying via API…"; }
+    apiPost("/api/verify", { token: code, action: action, amount: amount, currency: "INR" })
+      .then(function (data) {
+        if (data.verdict !== "ALLOWED" && data.verdict !== "BLOCKED") throw new Error("No verdict in API response");
+        show(data.verdict === "ALLOWED", data.reason || "", data.mandate ? data.mandate.agent : "—", "LIVE API");
+      })
+      .catch(function () {
+        var local = localVerify(code, action, amount);
+        show(local.allowed, "API unreachable — local demo fallback verdict. " + local.reason, local.agent, "LOCAL DEMO FALLBACK");
+      });
   });
-
   renderMandates(); renderAudit();
 }
 
@@ -208,9 +267,12 @@ function fillVerify() {
 function revokeMandate(code) {
   var m = mandates.find(function (x) { return x.code === code; });
   if (!m || m.revoked) return;
-  if (settings.confirmRevoke && !confirm("Revoke mandate " + code + " for " + m.agent + "? The next verification will be BLOCKED.")) return;
+  var warn = isToken(code)
+    ? "Remove this signed token from your local list? Note: there is no server revocation endpoint yet, so the token itself stays valid until it expires — do not share it."
+    : "Revoke mandate " + code + " for " + m.agent + "? The next local verification will be BLOCKED.";
+  if (settings.confirmRevoke && !confirm(warn)) return;
   m.revoked = true; persist(); renderMandates(); renderDashboardStats();
-  toast("Mandate " + code + " revoked. Future checks will be BLOCKED.");
+  toast(isToken(code) ? "Removed locally. The signed token remains valid until expiry (no server revocation yet)." : "Mandate " + code + " revoked. Future local checks will be BLOCKED.");
 }
 function renderMandates() {
   var el = document.getElementById("mandateArea");
@@ -222,9 +284,9 @@ function renderMandates() {
   var rows = mandates.map(function (m) {
     var st = mandateStatus(m);
     var badge = st === "active" ? '<span class="badge badge-live">ACTIVE</span>' : st === "revoked" ? '<span class="badge badge-revoked">REVOKED</span>' : '<span class="badge badge-expired">EXPIRED</span>';
-    var demo = m.demo ? ' <span class="badge badge-demo">DEMO</span>' : "";
+    var demo = m.source === "api" ? ' <span class="badge badge-live">LIVE API TOKEN</span>' : m.demo ? ' <span class="badge badge-demo">DEMO</span>' : "";
     var btn = st === "active" ? '<button class="btn btn-sm btn-danger" onclick="revokeMandate(\'' + m.code + '\')">Revoke</button>' : '<span style="color:var(--dim)">—</span>';
-    return "<tr><td class='mono'><strong>" + esc(m.code) + "</strong>" + demo + "</td><td>" + esc(m.agent) + "</td><td>" + esc(ACTIONS[m.action] || m.action) +
+    return "<tr><td class='mono' title='" + esc(m.code) + "'><strong>" + esc(shortCode(m.code)) + "</strong>" + demo + "</td><td>" + esc(m.agent) + "</td><td>" + esc(ACTIONS[m.action] || m.action) +
       "</td><td>" + fmtMoney(m.maxAmount) + "</td><td>" + fmtDate(m.expiry) + "</td><td>" + badge + "</td><td>" + btn + "</td></tr>";
   }).join("");
   el.innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Agent</th><th>Allowed action</th><th>Max amount</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>";
@@ -238,7 +300,7 @@ function renderAudit() {
   }
   var rows = audit.slice(0, 25).map(function (a) {
     var badge = a.verdict === "ALLOWED" ? '<span class="badge badge-live">ALLOWED</span>' : '<span class="badge badge-revoked">BLOCKED</span>';
-    return "<tr><td>" + fmtDate(a.ts) + "</td><td class='mono'>" + esc(a.code) + "</td><td>" + esc(a.agent) + "</td><td>" + esc(ACTIONS[a.action] || a.action) +
+    return "<tr><td>" + fmtDate(a.ts) + "</td><td class='mono' title='" + esc(a.code) + "'>" + esc(shortCode(a.code)) + (a.source ? "<div style='color:var(--dim);font-size:.75rem'>" + esc(a.source) + "</div>" : "") + "</td><td>" + esc(a.agent) + "</td><td>" + esc(ACTIONS[a.action] || a.action) +
       "</td><td>" + fmtMoney(a.amount) + "</td><td>" + badge + "</td><td style='color:var(--muted);max-width:320px'>" + esc(a.reason) + "</td></tr>";
   }).join("");
   el.innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Code</th><th>Agent</th><th>Action</th><th>Amount</th><th>Verdict</th><th>Reason</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
@@ -284,6 +346,7 @@ function renderDashboardStats() {
   var active = mandates.filter(function (m) { return mandateStatus(m) === "active"; }).length;
   var allowed = audit.filter(function (a) { return a.verdict === "ALLOWED"; }).length;
   var blocked = audit.filter(function (a) { return a.verdict === "BLOCKED"; }).length;
+  renderUsage();
   el.innerHTML = stat(active, "Active mandates") + stat(mandates.length, "Total mandates") + stat(allowed, "Checks allowed") + stat(blocked, "Checks blocked");
 }
 function renderRecent() {
@@ -295,7 +358,7 @@ function renderRecent() {
   }
   el.innerHTML = audit.slice(0, 6).map(function (a) {
     var badge = a.verdict === "ALLOWED" ? '<span class="badge badge-live">ALLOWED</span>' : '<span class="badge badge-revoked">BLOCKED</span>';
-    return '<div class="switch-row"><div><span class="mono">' + esc(a.code) + '</span> · ' + esc(ACTIONS[a.action] || a.action) + ' ' + fmtMoney(a.amount) +
+    return '<div class="switch-row"><div><span class="mono">' + esc(shortCode(a.code)) + '</span> · ' + esc(ACTIONS[a.action] || a.action) + ' ' + fmtMoney(a.amount) +
       '<div style="color:var(--dim);font-size:.82rem">' + fmtDate(a.ts) + '</div></div>' + badge + '</div>';
   }).join("");
 }
@@ -363,10 +426,10 @@ function initSettings() {
 var FAQS = [
   ["What exactly is a mandate?", "A mandate is an explicit, scoped permission: one agent, one allowed action, a maximum amount per action, and an expiry time. The mandate code (MND-XXXXXX) is what the agent presents before acting."],
   ["How does verification work?", "Before acting, the agent's action is checked against the mandate: does the code exist, is it revoked or expired, does the action match, is the amount within the limit? Any failure returns BLOCKED with the exact reason. Every check is written to the audit log."],
-  ["Is this demo real or fake?", "The flow is real and fully working — create, verify, revoke, audit — but it runs 100% in your browser using localStorage. There is no server and no data leaves your device. Sample records are clearly labeled DEMO."],
+  ["Is this demo real or fake?", "The flow is real: create and verify call the live signed-token API (POST /api/mandates, POST /api/verify); your account, mandate list and audit log stay in your browser. If the API is unreachable, a labeled LOCAL DEMO fallback runs. Sample records are labeled DEMO."],
   ["Where is my account stored?", "Demo account browser me save hota hai (localStorage) — name, email and a locally hashed password digest (demo-grade hash, never the plain password) stay on this device only. Clearing browser data removes it. A hosted version would use proper server accounts."],
   ["What happens when I revoke a mandate?", "Revocation is instant: the very next verification with that code returns BLOCKED with the reason 'revoked by the owner', and the attempt is logged. Other mandates are unaffected."],
-  ["Can I use this with my real agents today?", "You can use the demo to design your permission model. For production enforcement you need the planned hosted API (Team plan) so checks happen server-side where an agent cannot bypass them."],
+  ["Can I use this with my real agents today?", "Yes — POST /api/mandates issues a signed token and POST /api/verify checks it server-side. Hosted accounts, API keys and server revocation are still planned, so treat tokens as valid until expiry."],
   ["What does it cost?", "The browser demo is free. Planned hosted tiers: Team at ₹999/month and custom Scale pricing — neither is purchasable yet, and this page will say so plainly until they are."]
 ];
 function toggleFaq(i) { document.getElementById("faq" + i).classList.toggle("open"); }
@@ -421,3 +484,219 @@ function initContact() {
   });
 }
 document.addEventListener("DOMContentLoaded", initContact);
+
+/* ---------- pricing calculator (planned tiers, estimate only) ---------- */
+var CALC_PLANS = [
+  { name: "Starter", price: 49, included: 10000 },
+  { name: "Growth", price: 149, included: 50000 },
+  { name: "Scale", price: 499, included: 250000 }
+];
+function initPricingCalc() {
+  var range = document.getElementById("checksRange");
+  var input = document.getElementById("checksInput");
+  if (!range || !input) return;
+  var annual = false;
+  var MIN = 1000, MAX = 1000000;
+  function fmtN(n) { return Math.round(n).toLocaleString("en-US"); }
+  function fmtUSD(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function clampChecks(n) { n = Math.round(Number(n) || MIN); return Math.min(MAX, Math.max(MIN, n)); }
+  function sliderToChecks(v) { return clampChecks(Math.exp(Math.log(MIN) + (v / 1000) * (Math.log(MAX) - Math.log(MIN)))); }
+  function checksToSlider(n) { return Math.round(1000 * (Math.log(clampChecks(n)) - Math.log(MIN)) / (Math.log(MAX) - Math.log(MIN))); }
+  function render(checks) {
+    checks = clampChecks(checks);
+    var plan = CALC_PLANS[CALC_PLANS.length - 1];
+    for (var i = 0; i < CALC_PLANS.length; i++) { if (checks <= CALC_PLANS[i].included) { plan = CALC_PLANS[i]; break; } }
+    var rate = plan.price / plan.included;
+    var overage = Math.max(0, checks - plan.included);
+    var monthly = plan.price + overage * rate;
+    var billed = annual ? monthly * 0.8 : monthly;
+    document.getElementById("calcPlan").textContent = plan.name;
+    document.getElementById("calcMonthly").textContent = fmtUSD(billed);
+    document.getElementById("calcPer").textContent = annual ? " / month, billed yearly" : " / month";
+    document.getElementById("calcSub").textContent = fmtN(plan.included) + " checks included · $" + rate.toFixed(4) + " per check" + (annual ? " · 20% annual discount applied" : "");
+    document.getElementById("calcBar").style.width = Math.min(100, checks / plan.included * 100) + "%";
+    document.getElementById("calcVolume").textContent = fmtN(checks) + " / mo";
+    document.getElementById("calcIncluded").textContent = fmtN(plan.included) + " / mo";
+    document.getElementById("calcRate").textContent = "$" + (billed / checks).toFixed(4) + " / check";
+    document.getElementById("calcYearLabel").textContent = annual ? "Estimated yearly cost (20% off)" : "Estimated yearly cost";
+    document.getElementById("calcYearly").textContent = fmtUSD(billed * 12) + " / yr" + (annual ? " (saves " + fmtUSD(monthly * 12 * 0.2) + ")" : "");
+    document.getElementById("calcNote").textContent = overage > 0
+      ? fmtN(overage) + " checks above the Scale included volume, estimated as overage at $" + rate.toFixed(4) + "/check. A custom quote would likely apply at this volume."
+      : "Within the included volume — no overage in this estimate. " + Math.round(checks / plan.included * 100) + "% of the " + plan.name + " allowance used.";
+    var rows = document.querySelectorAll(".calc-tiers tr[data-tier]");
+    rows.forEach(function (r) { r.classList.toggle("on", r.getAttribute("data-tier") === plan.name); });
+    var presets = document.querySelectorAll(".calc-presets button[data-checks]");
+    presets.forEach(function (b) { b.classList.toggle("on", Number(b.getAttribute("data-checks")) === checks); });
+  }
+  range.addEventListener("input", function () {
+    var checks = sliderToChecks(Number(range.value));
+    input.value = checks;
+    render(checks);
+  });
+  input.addEventListener("input", function () {
+    var checks = clampChecks(input.value);
+    range.value = checksToSlider(checks);
+    render(checks);
+  });
+  input.addEventListener("change", function () { input.value = clampChecks(input.value); render(input.value); });
+  document.querySelectorAll(".calc-presets button[data-checks]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var checks = clampChecks(b.getAttribute("data-checks"));
+      input.value = checks;
+      range.value = checksToSlider(checks);
+      render(checks);
+    });
+  });
+  var bM = document.getElementById("billMonthly"), bA = document.getElementById("billAnnual");
+  function setBilling(isAnnual) {
+    annual = isAnnual;
+    bM.classList.toggle("on", !annual); bM.setAttribute("aria-pressed", String(!annual));
+    bA.classList.toggle("on", annual); bA.setAttribute("aria-pressed", String(annual));
+    render(input.value);
+  }
+  if (bM) bM.addEventListener("click", function () { setBilling(false); });
+  if (bA) bA.addEventListener("click", function () { setBilling(true); });
+  range.value = checksToSlider(input.value);
+  render(input.value);
+}
+document.addEventListener("DOMContentLoaded", initPricingCalc);
+
+
+/* ---------- Lane 5: usage meter + DEMO api keys + simulated webhook tester ----------
+   All local-only. Demo keys are fake (mc_demo_ prefix, authenticate nowhere).
+   Webhook tester NEVER sends a network request — it simulates delivery in-browser. */
+var DEMO_QUOTA = 1000; /* illustrative quota for planned hosted plans; local demo is not metered */
+function renderUsage() {
+  var el = document.getElementById("usageArea");
+  if (!el) return;
+  var now = new Date();
+  var monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  var month = audit.filter(function (a) { return a.ts >= monthStart; });
+  var allowed = month.filter(function (a) { return a.verdict === "ALLOWED"; }).length;
+  var blocked = month.length - allowed;
+  var pct = Math.min(100, Math.round(month.length / DEMO_QUOTA * 1000) / 10);
+  var monthName = now.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  el.innerHTML =
+    '<div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline">' +
+      '<div><span style="font-size:1.9rem;font-weight:900">' + month.length.toLocaleString("en-IN") + '</span>' +
+      ' <span style="color:var(--muted)">/ ' + DEMO_QUOTA.toLocaleString("en-IN") + ' checks in ' + esc(monthName) + '</span></div>' +
+      '<div style="color:var(--muted);font-size:.9rem"><span class="badge badge-live">' + allowed + ' ALLOWED</span> <span class="badge badge-revoked">' + blocked + ' BLOCKED</span></div>' +
+    '</div>' +
+    '<div role="progressbar" aria-valuenow="' + month.length + '" aria-valuemin="0" aria-valuemax="' + DEMO_QUOTA + '" aria-label="Checks used this month" ' +
+      'style="height:14px;border-radius:999px;background:var(--lilac);border:1px solid var(--line);overflow:hidden;margin-top:12px">' +
+      '<div style="height:100%;width:' + Math.max(pct, month.length ? 1.5 : 0) + '%;border-radius:999px;background:linear-gradient(90deg,var(--violet2),var(--violet));transition:width .4s"></div>' +
+    '</div>' +
+    '<div class="flex" style="justify-content:space-between;margin-top:8px;color:var(--dim);font-size:.85rem">' +
+      '<span>' + pct + '% of illustrative DEMO quota used</span><span>' + Math.max(0, DEMO_QUOTA - month.length).toLocaleString("en-IN") + ' checks left (illustrative)</span></div>';
+}
+
+var demoKeys = load("mc_demo_keys", []);
+function persistDemoKeys() { save("mc_demo_keys", demoKeys); }
+function genDemoKey() {
+  var nameEl = document.getElementById("keyName");
+  var name = nameEl ? nameEl.value.trim() : "";
+  if (!fieldErr("eKeyName", name.length < 2 || name.length > 40)) { toast("Give the DEMO key a name first."); return; }
+  var chars = "abcdefghijklmnopqrstuvwxyz0123456789", rand = "";
+  if (window.crypto && crypto.getRandomValues) {
+    var buf = new Uint8Array(24); crypto.getRandomValues(buf);
+    buf.forEach(function (b) { rand += chars[b % chars.length]; });
+  } else { for (var i = 0; i < 24; i++) rand += chars[Math.floor(Math.random() * chars.length)]; }
+  var key = "mc_demo_" + rand; /* FAKE demo key — authenticates nowhere */
+  demoKeys.unshift({ id: "dk_" + Date.now().toString(36), name: name, key: key, createdAt: Date.now(), revoked: false });
+  if (demoKeys.length > 20) demoKeys = demoKeys.slice(0, 20);
+  persistDemoKeys(); renderDemoKeys();
+  document.getElementById("keyVal").textContent = key;
+  document.getElementById("keyBox").classList.add("show");
+  if (nameEl) nameEl.value = "";
+  toast("DEMO key generated for " + name + " — fake key, local only.");
+}
+function copyDemoKey() {
+  var key = document.getElementById("keyVal").textContent;
+  if (!key) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(key).then(function () { toast("Copied DEMO key (fake — authenticates nowhere)."); }, function () { toast("Copy failed — DEMO key is " + key); });
+  } else { toast("DEMO key: " + key); }
+}
+function revokeDemoKey(id) {
+  var k = demoKeys.find(function (x) { return x.id === id; });
+  if (!k || k.revoked) return;
+  k.revoked = true; persistDemoKeys(); renderDemoKeys();
+  toast("DEMO key \"" + k.name + "\" revoked (local demo only).");
+}
+function deleteDemoKey(id) {
+  demoKeys = demoKeys.filter(function (x) { return x.id !== id; });
+  persistDemoKeys(); renderDemoKeys();
+  toast("DEMO key removed from this browser.");
+}
+function renderDemoKeys() {
+  var el = document.getElementById("keyArea");
+  if (!el) return;
+  if (!demoKeys.length) {
+    el.innerHTML = '<div class="empty" style="padding:26px 16px"><div class="big-ic">🔑</div><strong>No DEMO keys yet</strong><p>Generate one above to preview the planned API key flow.</p></div>';
+    return;
+  }
+  el.innerHTML = demoKeys.map(function (k) {
+    var masked = k.key.slice(0, 12) + "••••••••" + k.key.slice(-4);
+    var badge = k.revoked ? '<span class="badge badge-revoked">REVOKED</span>' : '<span class="badge badge-demo">DEMO · ACTIVE</span>';
+    var btn = k.revoked
+      ? '<button class="btn btn-sm btn-danger" type="button" onclick="deleteDemoKey(\'' + k.id + '\')">Delete</button>'
+      : '<button class="btn btn-sm btn-danger" type="button" onclick="revokeDemoKey(\'' + k.id + '\')">Revoke</button>';
+    return '<div class="switch-row"><div><strong>' + esc(k.name) + '</strong> ' + badge +
+      '<div class="mono" style="color:var(--muted)">' + esc(masked) + '</div>' +
+      '<div style="color:var(--dim);font-size:.82rem">Created ' + fmtDate(k.createdAt) + ' · fake key, local only</div></div>' + btn + '</div>';
+  }).join("");
+}
+
+var webhookLog = load("mc_webhook_log", []);
+function persistWebhookLog() { save("mc_webhook_log", webhookLog); }
+function renderWebhookLog() {
+  var el = document.getElementById("whLog");
+  if (!el) return;
+  if (!webhookLog.length) {
+    el.innerHTML = '<div class="empty" style="padding:26px 16px"><div class="big-ic">🪝</div><strong>No simulated deliveries yet</strong><p>Send a test payload above — the pretend delivery will be logged here. Nothing leaves this browser.</p></div>';
+    return;
+  }
+  el.innerHTML = webhookLog.slice(0, 10).map(function (w) {
+    return '<div style="border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:var(--cream)">' +
+      '<div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px">' +
+        '<span class="mono"><strong>POST</strong> ' + esc(w.url) + '</span>' +
+        '<span class="badge badge-demo">SIMULATED ' + w.status + '</span></div>' +
+      '<div style="color:var(--dim);font-size:.82rem;margin:6px 0">' + fmtDate(w.ts) + ' · event <span class="mono">' + esc(w.event) + '</span> · no external request was sent</div>' +
+      '<pre class="mono" style="white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem">' + esc(JSON.stringify(w.payload, null, 2)) + '</pre>' +
+    '</div>';
+  }).join("");
+}
+function clearWebhookLog() {
+  webhookLog = []; persistWebhookLog(); renderWebhookLog();
+  toast("Simulated webhook log cleared.");
+}
+function initDevTools() {
+  renderUsage(); renderDemoKeys(); renderWebhookLog();
+  var form = document.getElementById("webhookForm");
+  if (!form) return;
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var url = document.getElementById("whUrl").value.trim();
+    var event = document.getElementById("whEvent").value;
+    var valid = false;
+    try { var u = new URL(url); valid = (u.protocol === "https:" || u.protocol === "http:") && !!u.hostname; } catch (e) { valid = false; }
+    if (!fieldErr("eWhUrl", !valid)) { toast("Enter a valid http(s) URL to simulate against."); return; }
+    /* SIMULATION ONLY: no fetch/XHR is made. A pretend 200 is logged locally. */
+    var latest = audit[0] || null;
+    var payload = {
+      id: "evt_demo_" + Date.now().toString(36),
+      type: event,
+      created_at: new Date().toISOString(),
+      demo: true,
+      simulated: true,
+      data: latest
+        ? { mandate_code: latest.code, agent: latest.agent, action: latest.action, amount: latest.amount, verdict: latest.verdict, reason: latest.reason }
+        : { mandate_code: "MND-DEMO01", agent: "RefundBot (DEMO)", action: "refund", amount: 350, verdict: "ALLOWED", reason: "Sample DEMO payload — run a verification check to use your latest audit record." }
+    };
+    webhookLog.unshift({ ts: Date.now(), url: url, event: event, status: 200, payload: payload });
+    if (webhookLog.length > 20) webhookLog = webhookLog.slice(0, 20);
+    persistWebhookLog(); renderWebhookLog();
+    toast("Simulated delivery logged — no external request was sent.");
+  });
+}
+document.addEventListener("DOMContentLoaded", initDevTools);
