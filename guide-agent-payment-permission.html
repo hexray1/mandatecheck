@@ -5,13 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How to give an AI agent payment permission safely — MandateCheck</title>
 <meta name="description" content="A practical guide to scoped AI agent payment permission: per-action caps, expiry, human approval thresholds, pre-payment verification and audit logs.">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:title" content="How to give an AI agent payment permission safely — MandateCheck">
 <meta property="og:description" content="A practical guide to scoped AI agent payment permission: per-action caps, expiry, human approval thresholds, pre-payment verification and audit logs.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/guide-agent-payment-permission.html">
 <meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/guide-agent-payment-permission.html">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="article:section" content="Payments">
+<meta name="twitter:title" content="How to give an AI agent payment permission safely — MandateCheck">
+<meta name="twitter:description" content="A practical guide to scoped AI agent payment permission: per-action caps, expiry, human approval thresholds, pre-payment verification and audit logs.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to give an AI agent payment permission safely",
+    "description": "A practical guide to scoped AI agent payment permission: per-action caps, expiry, human approval thresholds, pre-payment verification and audit logs.",
+    "url": "https://mandatecheck-nine.vercel.app/guide-agent-payment-permission.html",
+    "author": {
+      "@type": "Organization",
+      "name": "MandateCheck"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "MandateCheck",
+      "url": "https://mandatecheck-nine.vercel.app/"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "MandateCheck",
+      "url": "https://mandatecheck-nine.vercel.app/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mandatecheck-nine.vercel.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Guides",
+        "item": "https://mandatecheck-nine.vercel.app/guides.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "How to give an AI agent payment permission safely",
+        "item": "https://mandatecheck-nine.vercel.app/guide-agent-payment-permission.html"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is a system prompt limit ever enough for payments?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For low-stakes drafting, maybe. For money movement, no \u2014 a prompt can be overridden or misapplied, while the underlying API key usually allows far more. Enforce the limit in code that runs before the payment."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What cap should I start with?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Start lower than feels necessary \u2014 small enough that a day of mistakes is an annoyance, not a crisis. Review the audit log, then raise the cap deliberately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the MandateCheck demo move real money?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. MandateCheck only checks permission \u2014 no payment provider is connected and no money moves. Create/verify send only the mandate fields to the live API."
+        }
+      }
+    ]
+  }
+]
+</script>
 <style>
 .guide-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-24px 0 34px}
 .guide-meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:650;color:var(--muted)}
@@ -27,6 +112,36 @@
 .read-more a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font-weight:750}
 .read-more a small{display:block;color:var(--muted);font-weight:550;margin-top:4px}
 @media(max-width:640px){.read-more{grid-template-columns:1fr}}
+
+.breadcrumb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:.86rem;color:var(--dim);margin-bottom:18px}
+.breadcrumb a{color:var(--muted);font-weight:650}
+.breadcrumb a:hover{color:var(--violet)}
+.toc{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin:0 0 22px}
+.toc h2{font-size:.8rem!important;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px!important}
+.toc ol{margin:0 0 0 20px;color:var(--muted);font-size:.95rem}
+.toc li{margin-bottom:6px}
+.toc a{color:var(--muted);font-weight:600}
+.toc a:hover{color:var(--violet)}
+.prose h2{scroll-margin-top:96px}
+.key-points{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1.5px solid #ddd6fe;border-radius:18px;padding:18px 22px;margin:0 0 22px}
+.key-points h2{margin-top:0!important;font-size:1rem!important}
+.key-points ul{margin-bottom:0}
+.card-meta{font-size:.82rem;color:var(--dim);font-weight:650;margin-bottom:12px}
+.guide-card ul{margin:0 0 18px 18px;color:var(--muted);font-size:.92rem}
+.guide-card li{margin-bottom:5px}
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+
+footer{padding:56px 0 34px;margin-top:64px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:38px;text-align:left}
+.foot-brand p{color:var(--muted);font-size:.92rem;margin-top:12px;max-width:320px}
+.foot-col h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.foot-col a{display:block;color:var(--muted);font-weight:600;font-size:.93rem;padding:4px 0}
+.foot-col a:hover{color:var(--violet)}
+.foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px;padding-top:20px;color:var(--dim);font-size:.86rem}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:650;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -35,7 +150,7 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
-    <a href="guides.html" class="on">Guides</a>
+    <a href="guides.html" class="on" aria-current="page">Guides</a>
     <a href="docs.html">Docs</a>
     <a href="use-cases.html">Use cases</a>
     <a href="pricing.html">Pricing</a>
@@ -52,32 +167,54 @@
 
 <main>
   <section class="page-hero"><div class="wrap" style="max-width:860px">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><a href="guides.html">Guides</a><span aria-hidden="true">›</span><span aria-current="page">Payments</span></nav>
     <div class="sec-tag">Guide · Payments</div>
     <h1 class="sec-title">How to give an AI agent payment permission safely</h1>
     <p class="sec-sub">A practical guide to scoped AI agent payment permission: per-action caps, expiry, human approval thresholds, pre-payment verification and audit logs.</p>
-    <div class="guide-meta"><span>5 min read</span><span>Payments</span><span>Checklist included</span></div>
+    <div class="guide-meta"><span>5 min read</span><span>Payments</span><span>Checklist included</span><span>Updated December 2026</span></div>
     <article class="card prose">
+    <div class="key-points">
+      <h2 id="key-takeaways">Key takeaways</h2>
+      <ul>
+        <li>A prompt instruction is advice, not an enforceable spending limit.</li>
+        <li>Scope payment permission to one agent, one action, a maximum amount and an expiry.</li>
+        <li>Verify before money moves, route mid-range amounts to a human, and log every verdict.</li>
+      </ul>
+    </div>
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Table of contents</h2>
+      <ol>
+        <li><a href="#why-a-prompt-instruction-is-not-a-spending-limit">Why a prompt instruction is not a spending limit</a></li>
+        <li><a href="#the-four-parts-of-a-payment-mandate">The four parts of a payment mandate</a></li>
+        <li><a href="#check-before-the-money-moves">Check before the money moves</a></li>
+        <li><a href="#add-a-human-approval-threshold">Add a human approval threshold</a></li>
+        <li><a href="#keep-the-payment-credential-out-of-the-agent-s-reach">Keep the payment credential out of the agent's reach</a></li>
+        <li><a href="#practical-checklist">Practical checklist</a></li>
+        <li><a href="#frequently-asked-questions">Frequently asked questions</a></li>
+      </ol>
+    </nav>
+
 
       <p>Letting an AI agent spend money is different from letting it draft text. A bad paragraph can be deleted; a refund, order or payout usually cannot be un-sent. Yet many agent setups still rely on the weakest possible control: a sentence in the prompt such as "only issue refunds under ₹500", backed by an API key that can technically do far more.</p>
       <p>This guide explains how to give an agent payment permission in a way that is scoped, time-limited and checkable before money moves.</p>
-      <h2>Why a prompt instruction is not a spending limit</h2>
+      <h2 id="why-a-prompt-instruction-is-not-a-spending-limit">Why a prompt instruction is not a spending limit</h2>
       <p>A prompt is advice to a probabilistic system. It can be overridden by injected instructions in a customer message, forgotten in a long conversation, or simply misapplied when an unusual case appears. The underlying credential — often a full-access API key — sets the real ceiling, and that ceiling is usually "everything the account can do".</p>
       <p>A safer design separates two things: what the agent <em>wants</em> to do, and what it is <em>permitted</em> to do. The second part should be enforced by code that runs before the payment, not by the model's good intentions.</p>
-      <h2>The four parts of a payment mandate</h2>
+      <h2 id="the-four-parts-of-a-payment-mandate">The four parts of a payment mandate</h2>
       <ul>
         <li><strong>One agent.</strong> Permission belongs to a named agent (for example, RefundBot), not to a shared key that five tools also use. If something goes wrong, you know which agent acted.</li>
         <li><strong>One action.</strong> "Issue refunds" is a permission. "Access payments" is not — it quietly includes payouts, cancellations and balance changes.</li>
         <li><strong>A maximum amount.</strong> A per-action cap (say ₹500) limits the damage from any single mistake. For higher-volume agents, add a daily or weekly total as well.</li>
         <li><strong>An expiry.</strong> Permission granted for a weekend sale should end when the sale ends. Expiry forces a conscious renewal instead of silent, permanent access.</li>
       </ul>
-      <h2>Check before the money moves</h2>
+      <h2 id="check-before-the-money-moves">Check before the money moves</h2>
       <p>The enforcement point matters. Before the agent calls your payment provider, it should ask a verifier one question: is this agent allowed to do this action for this amount right now? The answer is <strong>ALLOWED</strong> or <strong>BLOCKED</strong>, with a specific reason — amount over the cap, mandate expired, mandate revoked, or action not covered.</p>
       <p>Blocked attempts should be logged, not silently dropped. A pattern of blocked attempts is often the first visible sign of a misconfigured agent or an injection attempt. This is the model MandateCheck's demo implements: create a mandate, run the verifier, and every result lands in an audit log. The <a href="docs.html">docs</a> walk through the flow, and <a href="use-cases.html">use cases</a> show it applied to refunds and orders.</p>
-      <h2>Add a human approval threshold</h2>
+      <h2 id="add-a-human-approval-threshold">Add a human approval threshold</h2>
       <p>Caps do not have to be binary. A common pattern is three bands: small amounts proceed automatically, mid-range amounts need a human to approve, and anything above the hard cap is blocked outright. This keeps routine work fast while making sure unusual payments get a second pair of eyes. Start with a low automatic band and raise it only after you have reviewed real audit logs.</p>
-      <h2>Keep the payment credential out of the agent's reach</h2>
-      <p>Where possible, the agent should never hold the raw payment key. A small server-side service can hold the credential, receive the agent's request, verify the mandate, and only then call the payment provider. If the agent is compromised, the attacker gets a permission checker, not your payments account. MandateCheck's current demo runs entirely in your browser to demonstrate the model; a hosted, server-side verification API is the planned next step described on the <a href="about.html">about page</a>.</p>
-      <h2>Practical checklist</h2>
+      <h2 id="keep-the-payment-credential-out-of-the-agent-s-reach">Keep the payment credential out of the agent's reach</h2>
+      <p>Where possible, the agent should never hold the raw payment key. A small server-side service can hold the credential, receive the agent's request, verify the mandate, and only then call the payment provider. If the agent is compromised, the attacker gets a permission checker, not your payments account. In MandateCheck today, your account and audit log stay in your browser while mandate creation and verification call the live signed-token API; a fuller hosted verification API for production integrations is the planned next step described on the <a href="about.html">about page</a>.</p>
+      <h2 id="practical-checklist">Practical checklist</h2>
       <ul class="checklist">
         <li>Give each agent its own named permission — never share one key across agents.</li>
         <li>Scope permission to a single action (refund, order, payout), not a whole API.</li>
@@ -89,13 +226,13 @@
         <li>Make revocation one step, and test that a revoked mandate actually blocks.</li>
       </ul>
 
-<h2>Frequently asked questions</h2>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <div class="faq-item" id="faq0"><button class="faq-q" onclick="toggleFaq(0)">Is a system prompt limit ever enough for payments?<span class="chev">▾</span></button><div class="faq-a">For low-stakes drafting, maybe. For money movement, no — a prompt can be overridden or misapplied, while the underlying API key usually allows far more. Enforce the limit in code that runs before the payment.</div></div>
 <div class="faq-item" id="faq1"><button class="faq-q" onclick="toggleFaq(1)">What cap should I start with?<span class="chev">▾</span></button><div class="faq-a">Start lower than feels necessary — small enough that a day of mistakes is an annoyance, not a crisis. Review the audit log, then raise the cap deliberately.</div></div>
 <div class="faq-item" id="faq2"><button class="faq-q" onclick="toggleFaq(2)">Does the MandateCheck demo move real money?<span class="chev">▾</span></button><div class="faq-a">No. MandateCheck only checks permission — no payment provider is connected and no money moves. Create/verify send only the mandate fields to the live API.</div></div>
 
       <div class="callout"><strong>Try the model yourself.</strong> MandateCheck is free to try — create a signed mandate via the live API, run a verification, and read the audit log. No card is needed; your account and audit log stay in your browser.</div>
-      <div class="flex"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
+      <div class="flex"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="docs.html">Read the docs</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
     </article>
     <h2 style="margin:36px 0 4px;font-size:1.3rem">Keep reading</h2>
     <div class="read-more"><a href="guide-ai-agent-fraud-prevention.html">Preventing AI agent fraud and runaway actions<small>Injection, leaked keys and loops — and the controls that contain them.</small></a><a href="guide-mandate-token-explained.html">What is a mandate token?<small>How mandate tokens differ from API keys and OAuth tokens.</small></a></div>
@@ -104,24 +241,38 @@
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
+      <a href="index.html">Home</a>
       <a href="index.html#features">Features</a>
       <a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a>
+      <a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a>
+      <a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="guides.html">Guides</a>
+      <a href="security.html">Security</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
       <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
       <a href="signup.html">Sign up free</a>
       <a href="login.html">Log in</a>
-    </div>
-    <div class="foot-col"><h4>Learn</h4>
-      <a href="guides.html">Guides</a>
-      <a href="docs.html">Docs</a>
-      <a href="use-cases.html">Use cases</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
       <a href="terms.html">Terms of Service</a>
@@ -131,7 +282,7 @@
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Demo / idea stage — signed-token API live; paid plans are planned, not live yet.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
