@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Use Cases — MandateCheck</title>
+<meta name="description" content="Five MandateCheck scenarios with real amounts and limits: ecommerce checkout, travel booking, SaaS seats, marketplace refunds and finance approvals — each with ALLOWED and BLOCKED outcomes.">
+<meta property="og:title" content="Use Cases — MandateCheck">
+<meta property="og:description" content="Scoped, expiring mandates in action: what gets ALLOWED, what gets BLOCKED, and exactly why.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.mandate{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
+.mandate span{background:var(--lilac);border:1px solid #ddd6fe;color:#5b21b6;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:700}
+.attempts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.attempt{border-radius:18px;padding:16px}
+.attempt.ok{background:linear-gradient(150deg,#d1fae5,#ecfdf5);border:1.5px solid #6ee7b7}
+.attempt.no{background:linear-gradient(150deg,#fee2e2,#fff1f2);border:1.5px solid #fca5a5}
+.attempt .amt{font-size:1.25rem;font-weight:900;letter-spacing:-.02em}
+.attempt .verdict-word{font-weight:900;letter-spacing:.04em;font-size:.85rem}
+.attempt.ok .verdict-word{color:var(--green)}
+.attempt.no .verdict-word{color:var(--red)}
+.attempt p{font-size:.88rem;margin-top:4px}
+.scenario-wide{border-radius:30px}
+@media(max-width:640px){.attempts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="integrations.html">Integrations</a>
+    <a href="use-cases.html" class="on">Use Cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap">
+    <div class="sec-tag">Use Cases</div>
+    <h1 class="sec-title">What a mandate allows — and stops</h1>
+    <p class="sec-sub">Five everyday agent scenarios. Each mandate names one agent, one action, a maximum amount and an expiry. The amounts below are illustrative examples you can reproduce in the free demo.</p>
+
+    <div class="grid2">
+      <article class="card">
+        <div class="icon">🛒</div>
+        <h3>Ecommerce agent checkout</h3>
+        <p>A shopping agent restocks office supplies. It may check out on its own — but only up to a per-order ceiling, so a hallucinated bulk order cannot go through.</p>
+        <div class="mandate"><span>Agent: restock-bot</span><span>Action: checkout</span><span>Limit: ₹5,000 / order</span><span>Expires: 30 days</span></div>
+        <div class="attempts">
+          <div class="attempt ok"><div class="amt">₹3,499</div><div class="verdict-word">✓ ALLOWED</div><p>Printer paper + toner. Within the ₹5,000 limit — checkout proceeds, check logged.</p></div>
+          <div class="attempt no"><div class="amt">₹7,200</div><div class="verdict-word">✕ BLOCKED</div><p>Amount exceeds mandate limit ₹5,000. No checkout is created; a human reviews the cart.</p></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="icon">✈️</div>
+        <h3>Travel booking agent</h3>
+        <p>An assistant books flights for a founder's trip. The mandate covers flights only, with a fare ceiling — hotels and upgrades stay with a human.</p>
+        <div class="mandate"><span>Agent: travel-assistant</span><span>Action: book_flight</span><span>Limit: ₹25,000 / booking</span><span>Expires: trip end</span></div>
+        <div class="attempts">
+          <div class="attempt ok"><div class="amt">₹18,450</div><div class="verdict-word">✓ ALLOWED</div><p>Delhi → Bengaluru return, economy. Under the ceiling — ticket booked, proof in audit log.</p></div>
+          <div class="attempt no"><div class="amt">₹31,900</div><div class="verdict-word">✕ BLOCKED</div><p>Business-class fare exceeds ₹25,000. Booking stops before payment; founder gets the reason.</p></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="icon">💺</div>
+        <h3>SaaS seat purchase</h3>
+        <p>An IT agent adds seats as the team grows. Small additions are automatic; a big jump needs approval, so a miscount cannot quietly double the bill.</p>
+        <div class="mandate"><span>Agent: it-admin</span><span>Action: buy_seats</span><span>Limit: ₹10,000 / purchase</span><span>Expires: 90 days</span></div>
+        <div class="attempts">
+          <div class="attempt ok"><div class="amt">₹7,500</div><div class="verdict-word">✓ ALLOWED</div><p>5 new seats at ₹1,500 each. Within limit — seats provisioned immediately.</p></div>
+          <div class="attempt no"><div class="amt">₹18,000</div><div class="verdict-word">✕ BLOCKED</div><p>12 seats exceeds the ₹10,000 mandate. Purchase paused until a human raises the limit.</p></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="icon">🏪</div>
+        <h3>Marketplace seller agent</h3>
+        <p>A support agent resolves buyer complaints with refunds. Routine refunds are instant; large ones — and anything that is not a refund — are not its job.</p>
+        <div class="mandate"><span>Agent: support-bot</span><span>Action: refund</span><span>Limit: ₹500 / refund</span><span>Expires: 30 days</span></div>
+        <div class="attempts">
+          <div class="attempt ok"><div class="amt">₹350</div><div class="verdict-word">✓ ALLOWED</div><p>Damaged-item refund within limit. Buyer is made whole in minutes, no ticket queue.</p></div>
+          <div class="attempt no"><div class="amt">₹1,200</div><div class="verdict-word">✕ BLOCKED</div><p>Exceeds the ₹500 refund limit — and a price change would be blocked too: wrong action for this mandate.</p></div>
+        </div>
+      </article>
+    </div>
+
+    <article class="card scenario-wide mt">
+      <div class="icon">🧾</div>
+      <h3>Finance approval agent</h3>
+      <p>A finance agent pays approved vendor invoices. The mandate is deliberately short-lived — one week, renewable — so payment authority never sits open-ended. When it expires, everything blocks until a human renews it. That is the point.</p>
+      <div class="mandate"><span>Agent: finance-ops</span><span>Action: pay_invoice</span><span>Limit: ₹50,000 / invoice</span><span>Expires: 7 days</span></div>
+      <div class="attempts">
+        <div class="attempt ok"><div class="amt">₹42,000</div><div class="verdict-word">✓ ALLOWED</div><p>Cloud hosting invoice within the ₹50,000 limit and inside the 7-day window. Paid, with the mandate code recorded against it.</p></div>
+        <div class="attempt no"><div class="amt">₹75,000</div><div class="verdict-word">✕ BLOCKED</div><p>Exceeds the mandate limit. The agent cannot split or retry its way around it — the invoice goes to a human approver with the exact reason attached.</p></div>
+      </div>
+      <p class="mt">Same agent, day 8: even a ₹5,000 invoice returns <strong>BLOCKED — mandate expired</strong>. Expiry is a feature, not a bug: permission that ends on schedule cannot be abused later.</p>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Create your first mandate →</a><a class="btn" href="integrations.html">See integrations</a></div>
+    </article>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="final-cta">
+      <h2>Your agent, your limits</h2>
+      <p>Make a mandate in the free demo and run these exact amounts through the verifier. Allowed or blocked — you will see the reason either way.</p>
+      <a class="btn" href="signup.html">Sign up free →</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="integrations.html">Integrations</a>
+      <a href="use-cases.html">Use Cases</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — scenarios above are illustrative examples.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
