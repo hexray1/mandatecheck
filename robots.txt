@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://mandatecheck-nine.vercel.app/sitemap.xml
