@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guides — MandateCheck</title>
+<meta name="description" content="Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Guides — MandateCheck">
+<meta property="og:description" content="Practical, honest guides on AI agent permissions: payment limits, fraud prevention, and mandate tokens explained in plain language.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/guides.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.guide-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-24px 0 34px}
+.guide-meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.checklist{list-style:none;margin:0 0 14px!important}
+.checklist li{background:var(--cream);border:1px solid #f1e9da;border-radius:14px;padding:12px 16px 12px 44px;position:relative}
+.checklist li::before{content:"✓";position:absolute;left:16px;color:var(--violet);font-weight:900}
+.callout{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1.5px solid #ddd6fe;border-radius:18px;padding:18px 20px;margin:18px 0;color:var(--muted);font-size:.95rem}
+.callout strong{color:var(--ink)}
+.guide-card{display:flex;flex-direction:column}
+.guide-card .btn{margin-top:auto;align-self:flex-start}
+.guide-card p{margin-bottom:18px}
+.read-more{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.read-more a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font-weight:750}
+.read-more a small{display:block;color:var(--muted);font-weight:550;margin-top:4px}
+@media(max-width:640px){.read-more{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="guides.html" class="on">Guides</a>
+    <a href="docs.html">Docs</a>
+    <a href="use-cases.html">Use cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap">
+    <div class="sec-tag">Guides</div>
+    <h1 class="sec-title">Agent permission, explained plainly</h1>
+    <p class="sec-sub">Three short, practical guides on giving AI agents limits they cannot talk their way past — no hype, no invented statistics, just the mechanics.</p>
+    <div class="grid3">
+      <div class="card guide-card">
+        <div class="icon">💳</div>
+        <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">PAYMENTS</span>
+        <h3>How to give an AI agent payment permission safely</h3>
+        <p>Why a prompt instruction is not a spending limit, and how scoped amounts, expiry, approval thresholds and a pre-action check turn "please don't overspend" into something enforceable.</p>
+        <a class="btn btn-sm" href="guide-agent-payment-permission.html">Read the guide →</a>
+      </div>
+      <div class="card guide-card">
+        <div class="icon">🛡️</div>
+        <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">SECURITY</span>
+        <h3>Preventing AI agent fraud and runaway actions</h3>
+        <p>Prompt injection, leaked keys, looping agents and honest mistakes: the failure modes behind agent incidents, and the layered controls — least privilege, revocation, audit logs — that contain them.</p>
+        <a class="btn btn-sm" href="guide-ai-agent-fraud-prevention.html">Read the guide →</a>
+      </div>
+      <div class="card guide-card">
+        <div class="icon">🎟️</div>
+        <span class="badge badge-demo" style="align-self:flex-start;margin-bottom:12px">CONCEPTS</span>
+        <h3>What is a mandate token? A plain-language explainer</h3>
+        <p>How a mandate token differs from an API key and an OAuth token, what fields it carries, how verification returns ALLOWED or BLOCKED, and why expiry and revocation matter.</p>
+        <a class="btn btn-sm" href="guide-mandate-token-explained.html">Read the guide →</a>
+      </div>
+    </div>
+    <div class="card prose" style="margin-top:22px">
+      <h2>How to use these guides</h2>
+      <p>Each guide stands alone and ends with a checklist you can apply to your own agent setup today, whether or not you use MandateCheck. They describe the permission model honestly: MandateCheck is currently an idea-stage, in-browser demo, so the guides separate what the demo does now from what a production, server-side setup should do.</p>
+      <p>For worked scenarios, see <a href="use-cases.html">use cases</a>. For the exact verification flow, see the <a href="docs.html">docs</a>. Common questions are answered in the <a href="faq.html">FAQ</a>.</p>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Try the free demo →</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Learn</h4>
+      <a href="guides.html">Guides</a>
+      <a href="docs.html">Docs</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
