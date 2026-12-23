@@ -4,17 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — MandateCheck</title>
-<meta name="description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
+<meta name="description" content="MandateCheck Privacy Policy: your account stays in your browser; only mandate fields go to the live API, with registry and audit records in Cloudflare KV. No tracking, no ads.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/privacy.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MandateCheck">
 <meta property="og:title" content="Privacy Policy — MandateCheck">
-<meta property="og:description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
+<meta property="og:description" content="MandateCheck Privacy Policy: your account stays in your browser; only mandate fields go to the live API, with registry and audit records in Cloudflare KV. No tracking, no ads.">
 <meta property="og:url" content="https://mandatecheck-nine.vercel.app/privacy.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Privacy Policy — MandateCheck">
-<meta name="twitter:description" content="MandateCheck Privacy Policy: your account and audit log stay in your browser; mandate create/verify send only the mandate fields to the live API. No tracking, no ads.">
+<meta name="twitter:description" content="MandateCheck Privacy Policy: your account stays in your browser; only mandate fields go to the live API, with registry and audit records in Cloudflare KV. No tracking, no ads.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Lane 8 page-local: mega footer + info-page components (styles.css untouched) */
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 22px}
+@media(max-width:720px){.info-grid{grid-template-columns:1fr}}
+.info-grid .card{padding:20px}.info-grid .k{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.info-grid .v{font-weight:800;font-size:1.02rem;margin-bottom:4px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:650;color:var(--muted)}
+.toc a:hover{color:var(--violet);border-color:var(--violet2)}
+.callout{background:var(--lilac);border:1px solid #ddd6fe;border-radius:18px;padding:16px 18px;margin:0 0 20px;font-size:.95rem}
+.callout.warn{background:var(--amber-bg);border-color:#fde68a;color:#92400e}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 16px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.tbl td{color:var(--muted)}.tbl td strong{color:var(--ink)}
+.status-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.status-row:last-child{border-bottom:none}
+.status-row .name{font-weight:750}.status-row .desc{color:var(--muted);font-size:.9rem}
+.dot-live,.dot-plan,.dot-check{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.dot-live{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.dot-plan{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.dot-check{background:var(--dim);box-shadow:0 0 0 4px #eee7d8}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:26px}
+.tl-item{position:relative;margin-bottom:30px}
+.tl-item::before{content:"";position:absolute;left:-35px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px var(--lilac)}
+.tl-item.plan::before{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.tl-date{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.big404{font-size:clamp(5rem,16vw,9rem);font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;background:linear-gradient(92deg,#7c3aed,#c026d3 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:620px){.link-grid{grid-template-columns:1fr}}
+.link-grid a.card{display:block;color:inherit;transition:.18s}.link-grid a.card:hover{transform:translateY(-2px);border-color:var(--violet2)}
+.faq-cat{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:26px 0 12px}
+.char-count{font-size:.8rem;color:var(--dim);text-align:right;margin-top:4px}
+</style>
 </head>
 <body>
 <div class="glow"></div>
@@ -22,6 +62,9 @@
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html">Developers</a>
     <a href="pricing.html">Pricing</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
@@ -38,64 +81,67 @@
   <section class="page-hero"><div class="wrap" style="max-width:820px">
     <div class="sec-tag">Legal</div>
     <h1 class="sec-title">Privacy Policy</h1>
-    <p class="sec-sub">Last updated: 23 December 2026. The short version: we cannot see your data, because it never leaves your browser.</p>
+    <p class="sec-sub">Last updated: 23 December 2026. The short version: your account stays in your browser; only mandate fields reach the live API.</p>
+    <nav class="toc" aria-label="On this page"><a href="#collect">What we collect</a><a href="#stored">Where it is stored</a><a href="#delete">Deleting your data</a><a href="#tracking">Tracking</a><a href="#future">Future hosted version</a><a href="#contact">Contact</a></nav>
     <div class="card prose">
-      <h2>1. What we collect</h2>
-      <p><strong>Only mandate fields are sent.</strong> Creating or verifying a mandate sends the agent name, action, amount and expiry (or the signed token) to the live API so it can sign/check the token. MandateCheck has no analytics. The demo does not use tracking cookies, advertising pixels, or third-party trackers.</p>
-      <h2>2. What is stored, and where</h2>
-      <p>To make the demo work, the following is saved in your browser's local storage (localStorage) on your own device:</p>
+      <div class="callout"><strong>In one line:</strong> demo account data never leaves your device. Creating or verifying a mandate sends only the mandate fields (agent, action, amount, expiry — or the signed token) to the API, which stores mandate registry and audit records in Cloudflare KV. No analytics, no ads, no tracking cookies.</div>
+      <h2 id="collect">1. What we collect</h2>
+      <table class="tbl"><tr><th>Data</th><th>Where it goes</th></tr>
+      <tr><td><strong>Demo account</strong> — name, email, demo-grade password hash</td><td>Your browser only (localStorage). Never transmitted.</td></tr>
+      <tr><td><strong>Mandate fields</strong> — agent name, action, amount, currency, expiry</td><td>Sent to <span class="mono">POST /api/mandates</span> to issue a signed token; registry record stored in Cloudflare KV.</td></tr>
+      <tr><td><strong>Verification checks</strong> — token, action, amount, verdict, reason</td><td>Sent to <span class="mono">POST /api/verify</span>; audit record stored in Cloudflare KV.</td></tr>
+      <tr><td><strong>Contact-form messages</strong></td><td>Your browser only. The form has no email backend and sends nothing.</td></tr>
+      <tr><td><strong>Settings &amp; session state</strong></td><td>Your browser only.</td></tr></table>
+      <p>Do not put personal or sensitive information into agent names or mandate fields — treat them as labels, not secrets. The hosting providers (Vercel for the site/API, Cloudflare for KV storage) process requests as infrastructure providers; we run no analytics or advertising on top of them.</p>
+      <h2 id="stored">2. What is stored, and where</h2>
       <ul>
-        <li>Demo account: name, email, and a demo-grade hash of your password (never the plain password).</li>
-        <li>Session state (whether you are logged in, including demo-guest mode).</li>
-        <li>Mandates you create, verification checks, and the audit log.</li>
-        <li>Your settings/preferences and any contact-form messages you save.</li>
+        <li><strong>On your device:</strong> demo account, session state, your mandate list, audit view, settings, contact messages.</li>
+        <li><strong>On the API:</strong> mandate registry and audit records needed to issue and verify signed tokens, in Cloudflare KV.</li>
       </ul>
-      <p>This data is readable only by this site in your browser. It is not transmitted anywhere.</p>
-      <h2>3. How to delete your data</h2>
+      <h2 id="delete">3. How to delete your data</h2>
       <ul>
-        <li>In the app: <a href="settings.html">Settings</a> → Reset demo data, or Delete demo account &amp; data.</li>
-        <li>In your browser: clear site data / local storage for this site.</li>
+        <li>Browser data: <a href="settings.html">Settings</a> → Reset demo data, or Delete demo account &amp; data — or clear site data in your browser. Immediate and permanent; we have no copy to restore.</li>
+        <li>API registry/audit records: there is no self-serve deletion endpoint yet (server accounts are planned). Short mandate expiries limit what persists; this gap is stated plainly rather than hidden.</li>
       </ul>
-      <p>Deletion is immediate and permanent. Because we never had a copy, we cannot restore deleted data.</p>
-      <h2>4. Sample data</h2>
-      <p>The demo may seed sample mandates and checks so you can see the flow immediately. These are clearly labeled DEMO and contain no real personal information.</p>
-      <h2>5. Children</h2>
-      <p>MandateCheck is a developer/business tool and is not directed at children.</p>
-      <h2>6. Future hosted version</h2>
-      <p>If and when a hosted version launches, accounts and mandate data would be stored on servers. Before that happens, this policy will be rewritten to describe exactly what is collected, why, how long it is kept, and how to delete it — and no data will be collected under the new model until that policy is published.</p>
-      <h2>7. Contact</h2>
-      <p>Privacy questions: use the <a href="contact.html">contact page</a>.</p>
+      <h2 id="tracking">4. Tracking, cookies and sample data</h2>
+      <p>No tracking cookies, advertising pixels, or third-party trackers. The demo may seed sample mandates and checks so you can see the flow immediately; they are labeled DEMO and contain no real personal information. MandateCheck is a developer/business tool and is not directed at children.</p>
+      <h2 id="future">5. Future hosted version</h2>
+      <p>If and when server accounts launch, this policy will be rewritten first — exactly what is collected, why, how long it is kept, and how to delete it — and no data will be collected under the new model until that policy is published.</p>
+      <h2 id="contact">6. Contact</h2>
+      <p>Privacy questions: use the <a href="contact.html">contact page</a> (note its honest demo-form limitation).</p>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="index.html">Home</a><a href="index.html#features">Features</a><a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a><a href="compare.html">Compare</a>
+      <a href="changelog.html">Changelog</a><a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a><a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a><a href="guides.html">Guides</a><a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+      <a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a>
+      <a href="dashboard.html">Dashboard</a><a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Idea stage — live API, no paying customers yet, paid plans planned.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
