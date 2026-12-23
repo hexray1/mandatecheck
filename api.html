@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Reference — MandateCheck</title>
+<meta name="description" content="MandateCheck API reference (design stage): POST /v1/mandates, POST /v1/verify, GET and DELETE /v1/mandates/:id, GET /v1/audit — request and response examples, status codes and reason codes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="API Reference — MandateCheck">
+<meta property="og:description" content="MandateCheck API reference (design stage): POST /v1/mandates, POST /v1/verify, GET and DELETE /v1/mandates/:id, GET /v1/audit — request and response examples, status codes and reason codes.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/api.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.nav-links{gap:16px;font-size:.88rem}
+.foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}
+.doc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;text-align:left}
+.doc-side{position:sticky;top:96px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 28px rgba(60,40,10,.06)}
+.doc-side h4{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px}
+.doc-side h4:first-child{margin-top:0}
+.doc-side a{display:block;padding:7px 10px;border-radius:10px;color:var(--muted);font-weight:600;font-size:.9rem;word-break:break-word}
+.doc-side a:hover{background:var(--lilac);color:var(--violet)}
+.doc-main{min-width:0}
+.doc-main .card{margin-bottom:18px;scroll-margin-top:96px}
+.doc-main h2{font-size:1.3rem;letter-spacing:-.02em;margin-bottom:10px}
+.doc-main h3{font-size:1rem;margin:20px 0 6px}
+.doc-main p{color:var(--muted);font-size:.96rem;margin-bottom:12px}
+.doc-main ul{margin:0 0 14px 20px;color:var(--muted);font-size:.96rem}
+.doc-main li{margin-bottom:7px}
+.doc-main strong{color:var(--ink)}
+pre{background:#141210;color:#f5efe3;border-radius:18px;padding:18px;overflow-x:auto;font-size:.85rem;line-height:1.55;margin:10px 0 16px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+p code,li code,td code{background:var(--lilac);color:#5b21b6;border-radius:6px;padding:1px 6px;word-break:break-word}
+.callout{border-radius:18px;padding:16px 18px;font-size:.93rem;margin:14px 0}
+.callout-demo{background:var(--amber-bg);border:1px solid #fde68a;color:#92400e}
+.callout-violet{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1px solid #ddd6fe;color:#4c1d95}
+.callout strong{color:inherit}
+.endpoint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);border:1px solid #f1e9da;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.method{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:850;font-size:.8rem;letter-spacing:.06em;padding:5px 12px;border-radius:999px;color:#fff}
+.method-post{background:var(--violet)}
+.method-get{background:var(--green)}
+.method-delete{background:var(--red)}
+.endpoint .path{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:750;font-size:1rem;word-break:break-all}
+.status-line{font-size:.88rem;color:var(--muted);margin:6px 0 0}
+.req{color:var(--red);font-weight:800;font-size:.78rem}
+.opt{color:var(--dim);font-weight:700;font-size:.78rem}
+@media(max-width:900px){.doc-layout{grid-template-columns:1fr}.doc-side{position:static}}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.foot-grid{grid-template-columns:1fr}pre{font-size:.76rem;padding:14px}.doc-main .card{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="docs.html">Docs</a>
+    <a href="developers.html" class="on">Developers</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap">
+    <div class="sec-tag">API Reference</div>
+    <h1 class="sec-title">Five endpoints. One verdict.</h1>
+    <p class="sec-sub">Create mandates, verify before an agent acts, revoke instantly, and read the audit log.</p>
+
+    <div class="doc-layout">
+      <aside class="doc-side" aria-label="API contents">
+        <h4>Overview</h4>
+        <a href="#status">Status &amp; base URL</a>
+        <a href="#auth">Authentication</a>
+        <a href="#conventions">Conventions</a>
+        <h4>Endpoints</h4>
+        <a href="#create-mandate">POST /v1/mandates</a>
+        <a href="#verify">POST /v1/verify</a>
+        <a href="#get-mandate">GET /v1/mandates/:id</a>
+        <a href="#revoke-mandate">DELETE /v1/mandates/:id</a>
+        <a href="#audit">GET /v1/audit</a>
+        <h4>Reference</h4>
+        <a href="#reason-codes">Reason codes</a>
+        <a href="#errors">Errors &amp; status codes</a>
+      </aside>
+
+      <div class="doc-main">
+        <div class="card" id="status">
+          <span class="badge badge-demo">DESIGN / DEMO STAGE</span>
+          <h2 style="margin-top:12px">Status &amp; base URL — read this first</h2>
+          <div class="callout callout-demo"><strong>Live now:</strong> <code>POST /api/mandates</code> (issue an HMAC-signed token) and <code>POST /api/verify</code> (real ALLOWED/BLOCKED verdict) — the <a href="dashboard.html">dashboard</a> calls them today. The <code>/v1/…</code> endpoints below are the planned hosted design (accounts, API keys, revocation, audit API) and are not live yet. Sample data is labeled DEMO.</div>
+          <p>When the hosted API ships, this page will gain a real base URL, key issuance, and a changelog. Until then, treat the shapes below as the contract we are building toward — stable enough to design an integration against (see the <a href="docs.html#integration">integration flow</a>), not a service you can call today.</p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Item</th><th>Today</th><th>Planned</th></tr></thead>
+            <tbody>
+              <tr><td>Verification</td><td>Dashboard simulator (browser, local)</td><td><code>POST /v1/verify</code>, server-side</td></tr>
+              <tr><td>Base URL</td><td>None — no live server</td><td>Published here at launch</td></tr>
+              <tr><td>API keys</td><td>None issued</td><td>Owner keys, server-side only</td></tr>
+              <tr><td>Versioning</td><td>Design draft <code>v1</code></td><td><code>/v1</code> prefix; breaking changes get a new version</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="auth">
+          <h2>Authentication (planned)</h2>
+          <p>All endpoints will require the <strong>owner's API key</strong> as a bearer token:</p>
+          <pre><code>Authorization: Bearer &lt;owner_api_key&gt;
+Content-Type: application/json</code></pre>
+          <ul>
+            <li>The owner key lives on <strong>your server</strong>. It is never given to the agent, never shipped in browser or mobile code, and never committed to source control.</li>
+            <li>The agent only ever presents its <strong>mandate code</strong> (for example <code>MND-DEMO01</code>) inside a verify request made by your backend. A mandate code alone cannot create, widen, fetch or revoke mandates.</li>
+            <li>Missing or invalid keys return <code>401</code>; a valid key used on another owner's mandate returns <code>403</code> (or <code>404</code>, to avoid leaking existence — final behavior will be confirmed at launch).</li>
+          </ul>
+        </div>
+
+        <div class="card" id="conventions">
+          <h2>Conventions</h2>
+          <ul>
+            <li><strong>Format:</strong> JSON request and response bodies, UTF-8. Field names are <code>snake_case</code>.</li>
+            <li><strong>Amounts:</strong> numbers in the major currency unit (for example <code>350</code> means ₹350), always paired with an explicit <code>currency</code> code such as <code>"INR"</code>. Amounts must be zero or greater.</li>
+            <li><strong>Timestamps:</strong> ISO 8601 UTC strings, for example <code>"2026-12-30T10:00:00Z"</code>.</li>
+            <li><strong>Action IDs:</strong> one of <code>refund</code>, <code>payment</code>, <code>purchase</code>, <code>discount</code>, <code>email</code>, <code>data_export</code> — see <a href="docs.html#actions">action types</a>.</li>
+            <li><strong>IDs:</strong> mandates carry both an <code>id</code> (for API paths) and a human-presentable <code>code</code> (<code>MND-XXXXXX</code>, what the agent presents). Audit entries carry an <code>audit_id</code>.</li>
+            <li><strong>Verdicts are not errors:</strong> a completed verification returns <code>200</code> whether the verdict is ALLOWED or BLOCKED. See <a href="#reason-codes">reason codes</a>.</li>
+          </ul>
+        </div>
+
+        <div class="card" id="create-mandate">
+          <h2>Create a mandate</h2>
+          <div class="endpoint"><span class="method method-post">POST</span><span class="path">/v1/mandates</span></div>
+          <p>Creates one scoped mandate — one agent, one action, a maximum amount per action, and an expiry — and returns its mandate code. Called by the owner's backend, never by the agent.</p>
+          <h3>Request body</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>agent</code></td><td>string</td><td><span class="req">REQUIRED</span></td><td>Name of the agent this mandate is for, e.g. <code>"RefundBot"</code>.</td></tr>
+              <tr><td><code>action</code></td><td>string</td><td><span class="req">REQUIRED</span></td><td>One action ID: <code>refund</code>, <code>payment</code>, <code>purchase</code>, <code>discount</code>, <code>email</code> or <code>data_export</code>.</td></tr>
+              <tr><td><code>max_amount</code></td><td>number</td><td><span class="req">REQUIRED</span></td><td>Maximum amount per action. Use <code>0</code> for non-money actions.</td></tr>
+              <tr><td><code>currency</code></td><td>string</td><td><span class="opt">OPTIONAL</span></td><td>ISO currency code. Defaults to <code>"INR"</code>.</td></tr>
+              <tr><td><code>expires_at</code></td><td>string</td><td><span class="req">REQUIRED</span></td><td>ISO 8601 UTC expiry. Must be in the future — mandates always expire.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Example request</h3>
+          <pre><code>POST /v1/mandates
+Authorization: Bearer &lt;owner_api_key&gt;
+Content-Type: application/json
+
+{
+  "agent": "RefundBot",
+  "action": "refund",
+  "max_amount": 500,
+  "currency": "INR",
+  "expires_at": "2026-12-30T10:00:00Z"
+}</code></pre>
+          <h3>Example response</h3>
+          <p class="status-line"><strong>201 Created</strong> — example values are illustrative (DEMO-style), not a live record.</p>
+          <pre><code>{
+  "id": "mnd_01JEXAMPLE0000000000000",
+  "code": "MND-DEMO01",
+  "agent": "RefundBot",
+  "action": "refund",
+  "max_amount": 500,
+  "currency": "INR",
+  "status": "active",
+  "expires_at": "2026-12-30T10:00:00Z",
+  "created_at": "2026-12-23T10:00:00Z"
+}</code></pre>
+          <h3>Status codes</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Code</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>201</code></td><td>Mandate created; code issued.</td></tr>
+              <tr><td><code>400</code></td><td>Validation failed — missing field, unknown action, negative <code>max_amount</code>, or <code>expires_at</code> in the past.</td></tr>
+              <tr><td><code>401</code> / <code>403</code></td><td>Missing/invalid owner key, or key without permission.</td></tr>
+              <tr><td><code>429</code></td><td>Rate limit exceeded (planned — see <a href="docs.html#rate-limits">rate limits</a>).</td></tr>
+              <tr><td><code>5xx</code></td><td>Server error. No mandate was created; retry safely.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="verify">
+          <h2>Verify an action</h2>
+          <div class="endpoint"><span class="method method-post">POST</span><span class="path">/v1/verify</span></div>
+          <p>The core endpoint. Call it <strong>immediately before</strong> the agent performs the real action, with the real final amount. Returns ALLOWED or BLOCKED with the exact reason, and writes an audit entry either way.</p>
+          <h3>Request body</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>mandate_code</code></td><td>string</td><td><span class="req">REQUIRED</span></td><td>The code the agent presents, e.g. <code>"MND-DEMO01"</code>.</td></tr>
+              <tr><td><code>action</code></td><td>string</td><td><span class="req">REQUIRED</span></td><td>The action the agent is about to perform.</td></tr>
+              <tr><td><code>amount</code></td><td>number</td><td><span class="req">REQUIRED</span></td><td>The amount of this action. Use <code>0</code> for non-money actions.</td></tr>
+              <tr><td><code>currency</code></td><td>string</td><td><span class="opt">OPTIONAL</span></td><td>ISO currency code. Defaults to <code>"INR"</code>; must match the mandate's currency to be allowed.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Example request</h3>
+          <pre><code>POST /v1/verify
+Authorization: Bearer &lt;owner_api_key&gt;
+Content-Type: application/json
+
+{
+  "mandate_code": "MND-DEMO01",
+  "action": "refund",
+  "amount": 350,
+  "currency": "INR"
+}</code></pre>
+          <h3>Example response — ALLOWED</h3>
+          <p class="status-line"><strong>200 OK</strong> — illustrative example.</p>
+          <pre><code>{
+  "verdict": "ALLOWED",
+  "reason_code": "within_scope",
+  "reason": "RefundBot may issue refunds up to ₹500 until 2026-12-30. This ₹350 action is within scope.",
+  "mandate_code": "MND-DEMO01",
+  "agent": "RefundBot",
+  "action": "refund",
+  "amount": 350,
+  "currency": "INR",
+  "audit_id": "aud_01JEXAMPLE0000000000001",
+  "checked_at": "2026-12-23T11:00:00Z"
+}</code></pre>
+          <h3>Example response — BLOCKED</h3>
+          <p class="status-line"><strong>200 OK</strong> — BLOCKED is a successful verdict, not an HTTP error. Same mandate, amount ₹900:</p>
+          <pre><code>{
+  "verdict": "BLOCKED",
+  "reason_code": "over_limit",
+  "reason": "₹900 exceeds the mandate limit of ₹500 per action.",
+  "mandate_code": "MND-DEMO01",
+  "agent": "RefundBot",
+  "action": "refund",
+  "amount": 900,
+  "currency": "INR",
+  "audit_id": "aud_01JEXAMPLE0000000000002",
+  "checked_at": "2026-12-23T11:05:00Z"
+}</code></pre>
+          <div class="callout callout-violet"><strong>Fail closed, always.</strong> Unknown, expired and revoked codes return <code>200</code> with <code>verdict: "BLOCKED"</code> and a specific <code>reason_code</code> — never an ambiguous error your code might mis-handle. And if the verify call itself fails (network, <code>429</code>, <code>5xx</code>), there is no verdict: the agent must not act.</div>
+          <h3>Status codes</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Code</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>200</code></td><td>Check completed. Read <code>verdict</code>: <code>ALLOWED</code> or <code>BLOCKED</code> (see <a href="#reason-codes">reason codes</a>).</td></tr>
+              <tr><td><code>400</code></td><td>Malformed request — missing field, unknown action, negative amount. No check was performed; do not act.</td></tr>
+              <tr><td><code>401</code> / <code>403</code></td><td>Missing/invalid owner key, or key without permission. Do not act.</td></tr>
+              <tr><td><code>429</code></td><td>Rate limit exceeded (planned). No verdict — back off, re-verify, do not act meanwhile.</td></tr>
+              <tr><td><code>5xx</code></td><td>Server error. No verdict — fail closed and retry with backoff.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="get-mandate">
+          <h2>Get a mandate</h2>
+          <div class="endpoint"><span class="method method-get">GET</span><span class="path">/v1/mandates/:id</span></div>
+          <p>Fetches one mandate by its <code>id</code>, including its current computed <code>status</code> (<code>active</code>, <code>expired</code> or <code>revoked</code>). Useful for dashboards and for reconciling state after a conflict.</p>
+          <h3>Example request</h3>
+          <pre><code>GET /v1/mandates/mnd_01JEXAMPLE0000000000000
+Authorization: Bearer &lt;owner_api_key&gt;</code></pre>
+          <h3>Example response</h3>
+          <p class="status-line"><strong>200 OK</strong> — illustrative example.</p>
+          <pre><code>{
+  "id": "mnd_01JEXAMPLE0000000000000",
+  "code": "MND-DEMO01",
+  "agent": "RefundBot",
+  "action": "refund",
+  "max_amount": 500,
+  "currency": "INR",
+  "status": "active",
+  "expires_at": "2026-12-30T10:00:00Z",
+  "created_at": "2026-12-23T10:00:00Z",
+  "revoked_at": null
+}</code></pre>
+          <h3>Status codes</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Code</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>200</code></td><td>Mandate found and returned.</td></tr>
+              <tr><td><code>401</code> / <code>403</code></td><td>Missing/invalid owner key, or mandate belongs to another owner.</td></tr>
+              <tr><td><code>404</code></td><td>No mandate with that <code>id</code>. Treat as no permission.</td></tr>
+              <tr><td><code>429</code> / <code>5xx</code></td><td>Rate limited (planned) or server error; retry with backoff.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="revoke-mandate">
+          <h2>Revoke a mandate</h2>
+          <div class="endpoint"><span class="method method-delete">DELETE</span><span class="path">/v1/mandates/:id</span></div>
+          <p>Revokes a mandate immediately: the very next <code>POST /v1/verify</code> with its code returns BLOCKED with <code>reason_code: "revoked"</code>. Revocation is <strong>not</strong> a hard delete — the mandate record and its full audit history are retained as evidence. Revoking an already-revoked or expired mandate is safe and returns its current state (idempotent by design).</p>
+          <h3>Example request</h3>
+          <pre><code>DELETE /v1/mandates/mnd_01JEXAMPLE0000000000000
+Authorization: Bearer &lt;owner_api_key&gt;</code></pre>
+          <h3>Example response</h3>
+          <p class="status-line"><strong>200 OK</strong> — illustrative example.</p>
+          <pre><code>{
+  "id": "mnd_01JEXAMPLE0000000000000",
+  "code": "MND-DEMO01",
+  "agent": "RefundBot",
+  "action": "refund",
+  "max_amount": 500,
+  "currency": "INR",
+  "status": "revoked",
+  "expires_at": "2026-12-30T10:00:00Z",
+  "created_at": "2026-12-23T10:00:00Z",
+  "revoked_at": "2026-12-23T12:00:00Z"
+}</code></pre>
+          <h3>Status codes</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Code</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>200</code></td><td>Mandate revoked (or already revoked/expired — current state returned).</td></tr>
+              <tr><td><code>401</code> / <code>403</code></td><td>Missing/invalid owner key, or mandate belongs to another owner.</td></tr>
+              <tr><td><code>404</code></td><td>No mandate with that <code>id</code>.</td></tr>
+              <tr><td><code>429</code> / <code>5xx</code></td><td>Rate limited (planned) or server error. If revocation cannot be confirmed, assume the mandate may still be active and retry urgently.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="audit">
+          <h2>Read the audit log</h2>
+          <div class="endpoint"><span class="method method-get">GET</span><span class="path">/v1/audit</span></div>
+          <p>Returns verification history, newest first. Every check — ALLOWED or BLOCKED, including unknown-code attempts — appears here with its reason. The log is append-only: entries cannot be edited or deleted through the API.</p>
+          <h3>Query parameters</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Parameter</th><th>Type</th><th></th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>limit</code></td><td>integer</td><td><span class="opt">OPTIONAL</span></td><td>Entries per page. Default <code>50</code>, planned maximum <code>200</code>.</td></tr>
+              <tr><td><code>cursor</code></td><td>string</td><td><span class="opt">OPTIONAL</span></td><td>Opaque pagination cursor from a previous response's <code>next_cursor</code>.</td></tr>
+              <tr><td><code>mandate_code</code></td><td>string</td><td><span class="opt">OPTIONAL</span></td><td>Only entries for one mandate code, e.g. <code>MND-DEMO01</code>.</td></tr>
+              <tr><td><code>verdict</code></td><td>string</td><td><span class="opt">OPTIONAL</span></td><td><code>ALLOWED</code> or <code>BLOCKED</code>.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Example request</h3>
+          <pre><code>GET /v1/audit?mandate_code=MND-DEMO01&amp;limit=2
+Authorization: Bearer &lt;owner_api_key&gt;</code></pre>
+          <h3>Example response</h3>
+          <p class="status-line"><strong>200 OK</strong> — illustrative example.</p>
+          <pre><code>{
+  "data": [
+    {
+      "audit_id": "aud_01JEXAMPLE0000000000002",
+      "mandate_code": "MND-DEMO01",
+      "agent": "RefundBot",
+      "action": "refund",
+      "amount": 900,
+      "currency": "INR",
+      "verdict": "BLOCKED",
+      "reason_code": "over_limit",
+      "reason": "₹900 exceeds the mandate limit of ₹500 per action.",
+      "checked_at": "2026-12-23T11:05:00Z"
+    },
+    {
+      "audit_id": "aud_01JEXAMPLE0000000000001",
+      "mandate_code": "MND-DEMO01",
+      "agent": "RefundBot",
+      "action": "refund",
+      "amount": 350,
+      "currency": "INR",
+      "verdict": "ALLOWED",
+      "reason_code": "within_scope",
+      "reason": "Within the ₹500 limit and mandate is active.",
+      "checked_at": "2026-12-23T11:00:00Z"
+    }
+  ],
+  "next_cursor": null
+}</code></pre>
+          <h3>Status codes</h3>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Code</th><th>When</th></tr></thead>
+            <tbody>
+              <tr><td><code>200</code></td><td>Page of audit entries returned (possibly empty).</td></tr>
+              <tr><td><code>400</code></td><td>Invalid query parameter, e.g. unknown <code>verdict</code> value or non-positive <code>limit</code>.</td></tr>
+              <tr><td><code>401</code> / <code>403</code></td><td>Missing/invalid owner key, or key without permission.</td></tr>
+              <tr><td><code>429</code> / <code>5xx</code></td><td>Rate limited (planned) or server error; retry with backoff.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="reason-codes">
+          <h2>Reason codes</h2>
+          <p>Every verify response carries a stable, machine-readable <code>reason_code</code>. Branch on the code; show the human-readable <code>reason</code> to people. Checks run in the order listed — the first failure wins.</p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>reason_code</th><th>Verdict</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>mandate_not_found</code></td><td><strong>BLOCKED</strong></td><td>Code does not exist. Unknown codes are always blocked.</td></tr>
+              <tr><td><code>revoked</code></td><td><strong>BLOCKED</strong></td><td>The owner revoked this mandate.</td></tr>
+              <tr><td><code>expired</code></td><td><strong>BLOCKED</strong></td><td>The mandate is past its <code>expires_at</code>.</td></tr>
+              <tr><td><code>action_mismatch</code></td><td><strong>BLOCKED</strong></td><td>The action differs from the mandate's one allowed action.</td></tr>
+              <tr><td><code>currency_mismatch</code></td><td><strong>BLOCKED</strong></td><td>The request currency differs from the mandate currency.</td></tr>
+              <tr><td><code>over_limit</code></td><td><strong>BLOCKED</strong></td><td>The amount exceeds <code>max_amount</code> per action.</td></tr>
+              <tr><td><code>within_scope</code></td><td><strong>ALLOWED</strong></td><td>All checks passed. The agent may act.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="card" id="errors">
+          <h2>Errors &amp; status codes</h2>
+          <p>Request-level failures (as opposed to BLOCKED verdicts) return a non-2xx status with one consistent error shape:</p>
+          <pre><code>{
+  "error": {
+    "code": "validation_error",
+    "message": "expires_at must be in the future.",
+    "request_id": "req_01JEXAMPLE0000000000009"
+  }
+}</code></pre>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>HTTP</th><th>error.code (planned)</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>400</code></td><td><code>validation_error</code></td><td>Malformed or invalid request. Fix and resend; no state changed.</td></tr>
+              <tr><td><code>401</code></td><td><code>unauthorized</code></td><td>Owner API key missing or invalid.</td></tr>
+              <tr><td><code>403</code></td><td><code>forbidden</code></td><td>Key is valid but not permitted for this resource.</td></tr>
+              <tr><td><code>404</code></td><td><code>not_found</code></td><td>Mandate <code>id</code> does not exist (fetch/revoke).</td></tr>
+              <tr><td><code>409</code></td><td><code>conflict</code></td><td>State conflict; re-fetch the mandate and reconcile.</td></tr>
+              <tr><td><code>429</code></td><td><code>rate_limited</code></td><td>Too many requests (planned limits in the <a href="docs.html#rate-limits">docs</a>). Honor <code>Retry-After</code>.</td></tr>
+              <tr><td><code>5xx</code></td><td><code>server_error</code></td><td>Something failed on our side. For verify: no verdict, do not act.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout callout-demo"><strong>Reminder:</strong> all of the above is the published design. The API is in design/demo stage — the live, working version of this exact flow is the simulator in the <a href="dashboard.html">dashboard</a>. Questions or feedback on the design are welcome via the <a href="contact.html">contact page</a>.</div>
+          <div class="flex mt"><a class="btn btn-primary" href="dashboard.html">Try the simulator →</a><a class="btn" href="docs.html">Documentation</a><a class="btn" href="developers.html">Developers</a></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a>
+      <a href="api.html">API Reference</a>
+      <a href="developers.html">Developers</a>
+      <a href="use-cases.html">Use Cases</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Signed-token API live — /v1 hosted design and paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
