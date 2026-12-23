@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is a mandate token? A plain-language explainer — MandateCheck</title>
+<meta name="description" content="A mandate token is scoped, capped, expiring permission for one AI agent and one action. How it differs from API keys and OAuth tokens, and how ALLOWED/BLOCKED verification works.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What is a mandate token? A plain-language explainer — MandateCheck">
+<meta property="og:description" content="A mandate token is scoped, capped, expiring permission for one AI agent and one action. How it differs from API keys and OAuth tokens, and how ALLOWED/BLOCKED verification works.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/guide-mandate-token-explained.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<style>
+.guide-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-24px 0 34px}
+.guide-meta span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:650;color:var(--muted)}
+.checklist{list-style:none;margin:0 0 14px!important}
+.checklist li{background:var(--cream);border:1px solid #f1e9da;border-radius:14px;padding:12px 16px 12px 44px;position:relative}
+.checklist li::before{content:"✓";position:absolute;left:16px;color:var(--violet);font-weight:900}
+.callout{background:linear-gradient(150deg,#ede9fe,#fae8ff);border:1.5px solid #ddd6fe;border-radius:18px;padding:18px 20px;margin:18px 0;color:var(--muted);font-size:.95rem}
+.callout strong{color:var(--ink)}
+.guide-card{display:flex;flex-direction:column}
+.guide-card .btn{margin-top:auto;align-self:flex-start}
+.guide-card p{margin-bottom:18px}
+.read-more{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.read-more a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);font-weight:750}
+.read-more a small{display:block;color:var(--muted);font-weight:550;margin-top:4px}
+@media(max-width:640px){.read-more{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="guides.html" class="on">Guides</a>
+    <a href="docs.html">Docs</a>
+    <a href="use-cases.html">Use cases</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:860px">
+    <div class="sec-tag">Guide · Concepts</div>
+    <h1 class="sec-title">What is a mandate token? A plain-language explainer</h1>
+    <p class="sec-sub">A mandate token is scoped, capped, expiring permission for one AI agent and one action. How it differs from API keys and OAuth tokens, and how ALLOWED/BLOCKED verification works.</p>
+    <div class="guide-meta"><span>5 min read</span><span>Concepts</span><span>Checklist included</span></div>
+    <article class="card prose">
+
+      <p>"Mandate token" is the name MandateCheck uses for a small, explicit permission record: this agent may perform this action, up to this amount, until this time. It exists because the two credentials agents usually carry — API keys and OAuth tokens — were designed for different jobs.</p>
+      <h2>How it differs from an API key</h2>
+      <p>An API key answers the question "who is calling?" It typically unlocks everything the account can do, does not expire on its own, and is shared across tools because creating separate keys is tedious. A mandate token answers a narrower question: "is this specific action permitted right now?" It is scoped to one agent and one action, carries a maximum amount, expires, and can be revoked without disturbing anything else.</p>
+      <h2>How it differs from an OAuth token</h2>
+      <p>OAuth tokens delegate a user's access to an application, usually with broad scopes like "read and write payments". That model assumes a human approved the delegation and the application is trusted with the scope. Agents act autonomously, many times a day, on inputs nobody reviewed — so the permission needs tighter bounds: a cap, an expiry, and a check before each individual action rather than a blanket scope granted once.</p>
+      <h2>What a mandate contains</h2>
+      <ul>
+        <li><strong>Agent</strong> — the named agent the permission belongs to.</li>
+        <li><strong>Action</strong> — the single operation allowed, such as issuing a refund.</li>
+        <li><strong>Maximum amount</strong> — the ceiling for one action, in a stated currency.</li>
+        <li><strong>Expiry</strong> — the moment permission ends unless renewed.</li>
+        <li><strong>Status</strong> — active, expired, or revoked.</li>
+        <li><strong>Token code</strong> — the identifier the agent presents when asking for verification.</li>
+      </ul>
+      <p>Nothing in that list is secret in itself; the value is that the fields are explicit and machine-checkable, instead of living as a sentence in a prompt.</p>
+      <h2>How verification works</h2>
+      <p>Before acting, the agent presents its token code along with the action and amount it intends. The verifier checks each field: does the mandate exist, is it still active, does the action match, is the amount within the cap, has it expired? The result is <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason, and the attempt is written to an audit log either way. The <a href="docs.html">docs</a> describe the flow step by step, and the <a href="dashboard.html">dashboard demo</a> lets you run it.</p>
+      <h2>Why expiry and revocation are first-class</h2>
+      <p>Permissions tend to outlive their purpose. Expiry makes the default outcome "access ends", so continuing access requires a decision. Revocation handles the urgent case: one action by the owner, and the agent's next check returns BLOCKED. Because each mandate belongs to one agent, revoking it does not break other tools the way rotating a shared API key does.</p>
+      <h2>What a mandate token is not</h2>
+      <p>It is not a payment method, not a wallet, and not a replacement for your payment provider's own controls. It is a permission layer that sits in front of actions — payments, exports, campaigns — and decides whether the agent may proceed. In MandateCheck's current demo, mandates live in your browser's storage to demonstrate the model; production use needs the check to run server-side, which is the planned hosted API. For applied examples, see <a href="use-cases.html">use cases</a> and the <a href="guide-agent-payment-permission.html">payment permission guide</a>.</p>
+      <h2>Practical checklist</h2>
+      <ul class="checklist">
+        <li>Name the agent on every mandate; avoid shared, anonymous permission.</li>
+        <li>Scope each mandate to one action, not a category of actions.</li>
+        <li>Always set a maximum amount and an expiry — no open-ended mandates.</li>
+        <li>Verify before every action and treat any mismatch as BLOCKED.</li>
+        <li>Record the reason for every block; review patterns, not just incidents.</li>
+        <li>Revoke first and investigate second when an agent behaves unexpectedly.</li>
+        <li>Renew expiring mandates deliberately after checking the audit log.</li>
+      </ul>
+
+<h2>Frequently asked questions</h2>
+<div class="faq-item" id="faq0"><button class="faq-q" onclick="toggleFaq(0)">Is a mandate token a kind of cryptocurrency?<span class="chev">▾</span></button><div class="faq-a">No. It is a permission record with a token code used for verification. No blockchain, wallet or coin is involved.</div></div>
+<div class="faq-item" id="faq1"><button class="faq-q" onclick="toggleFaq(1)">Can one agent hold several mandates?<span class="chev">▾</span></button><div class="faq-a">Yes — for example, one mandate for refunds up to a cap and a separate, shorter-lived one for a specific campaign. Separate mandates keep each permission narrow and independently revocable.</div></div>
+<div class="faq-item" id="faq2"><button class="faq-q" onclick="toggleFaq(2)">Where do mandates live in the demo?<span class="chev">▾</span></button><div class="faq-a">In your browser's local storage, as part of the free demo. A hosted, server-side version is planned; the about page states the current stage honestly.</div></div>
+
+      <div class="callout"><strong>Try the model yourself.</strong> MandateCheck is free to try — create a signed mandate via the live API, run a verification, and read the audit log. No card is needed; your account and audit log stay in your browser.</div>
+      <div class="flex"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="dashboard.html">Open the dashboard demo</a></div>
+    </article>
+    <h2 style="margin:36px 0 4px;font-size:1.3rem">Keep reading</h2>
+    <div class="read-more"><a href="guide-agent-payment-permission.html">How to give an AI agent payment permission safely<small>Applying mandates to refunds, orders and payouts.</small></a><a href="guide-ai-agent-fraud-prevention.html">Preventing AI agent fraud and runaway actions<small>Why narrow permission contains injection and loops.</small></a></div>
+    <p style="margin-top:22px;color:var(--muted)">New here? Start with the <a href="guides.html">guide hub</a>, see practical scenarios on <a href="use-cases.html">use cases</a>, or read the <a href="docs.html">docs</a> for how verification works step by step.</p>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Learn</h4>
+      <a href="guides.html">Guides</a>
+      <a href="docs.html">Docs</a>
+      <a href="use-cases.html">Use cases</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
