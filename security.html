@@ -4,23 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Security — MandateCheck</title>
-<meta name="description" content="MandateCheck security model: signed, scoped, expiring mandate tokens, least-privilege checks, audit log, instant revocation — and an honest note on what is demo today vs planned.">
-<meta property="og:title" content="Security — MandateCheck">
-<meta property="og:description" content="How MandateCheck mandates are scoped, verified, audited and revoked. Demo data stays in your browser; hosted backend is planned.">
+<meta name="description" content="MandateCheck security model: HMAC-SHA256 signed mandate tokens, timing-safe verification, rate limits, audit log — and the honest limits: public mandate creation and public-read audit until authenticated accounts ship.">
+<meta name="theme-color" content="#7c3aed">
+<link rel="canonical" href="https://mandatecheck-nine.vercel.app/security.html">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="Security — MandateCheck">
+<meta property="og:description" content="MandateCheck security model: HMAC-SHA256 signed mandate tokens, timing-safe verification, rate limits, audit log — and the honest limits: public mandate creation and public-read audit until authenticated accounts ship.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/security.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Security — MandateCheck">
+<meta name="twitter:description" content="MandateCheck security model: HMAC-SHA256 signed mandate tokens, timing-safe verification, rate limits, audit log — and the honest limits: public mandate creation and public-read audit until authenticated accounts ship.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<style>
+.skip{position:absolute;left:-9999px;top:0;background:#141210;color:#fff;padding:10px 18px;border-radius:0 0 14px 0;z-index:100;font-weight:700}
+.skip:focus{left:0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.nav-links{gap:16px;font-size:.88rem}
+.foot-grid.sitemap{grid-template-columns:1.7fr 1fr 1.1fr 1fr 1fr 1fr}
+@media(max-width:980px){.foot-grid.sitemap{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.foot-grid.sitemap{grid-template-columns:1fr 1fr}}
+.badge-planned{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+.badge-guide{background:var(--lilac);color:var(--violet);border:1px solid #ddd6fe}
+.honest{background:var(--amber-bg);border:1px solid #fde68a;color:#92400e;border-radius:18px;padding:16px 20px;font-size:.93rem;max-width:860px;margin:0 auto 40px;text-align:left}
+.honest strong{color:#78350f}
+.sec-head{text-align:center;margin:64px 0 8px}
+.sec-head h2{font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.03em;font-weight:900}
+.sec-head p{color:var(--muted);max-width:640px;margin:10px auto 0}
+
+.sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.limit-card{border-radius:24px}
+.limit-card h3{margin-bottom:8px}
+.code{background:#141210;color:#e9e2d4;border-radius:18px;padding:18px 20px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;line-height:1.65;text-align:left;white-space:pre;margin:14px 0}
+.code .k{color:#c4b5fd}.code .s{color:#fcd34d}.code .c{color:#8a8172}
+@media(max-width:860px){.sec-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="glow"></div>
-<nav class="top"><div class="nav-in">
+<nav class="top" aria-label="Main"><div class="nav-in">
   <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
   <div class="nav-links" id="navLinks">
     <a href="index.html#features">Features</a>
+    <a href="use-cases.html">Use Cases</a>
+    <a href="integrations.html">Integrations</a>
+    <a href="security.html" class="on" aria-current="page">Security</a>
+    <a href="docs.html">Docs</a>
     <a href="pricing.html">Pricing</a>
-    <a href="security.html" class="on">Security</a>
     <a href="faq.html">FAQ</a>
-    <a href="about.html">About</a>
     <a href="contact.html">Contact</a>
   </div>
   <div class="nav-cta" id="navCta">
@@ -30,115 +63,129 @@
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
 </div></nav>
 
-<main>
-  <section class="page-hero"><div class="wrap" style="max-width:820px">
+<main id="main">
+  <section class="page-hero"><div class="wrap" style="max-width:860px">
     <div class="sec-tag">Security</div>
     <h1 class="sec-title">Deny by default. Prove every allow.</h1>
-    <p class="sec-sub">MandateCheck exists to make agent permission enforceable and auditable. This page describes the trust model, how mandate tokens are designed, and — honestly — what runs today versus what is planned.</p>
+    <p class="sec-sub">MandateCheck exists to make agent permission enforceable and auditable. This page describes the trust model, the live token design, and — honestly — what is not protected yet.</p>
 
-    <div class="demo-note"><strong>Honest status:</strong> MandateCheck is an idea-stage demo. Your account, mandate list and audit log run <strong>locally in your browser</strong> (localStorage); mandate creation and verification run <strong>server-side</strong> via the live signed-token API (POST /api/mandates, POST /api/verify), which receives only the mandate fields. Sections marked <span class="badge badge-demo">PLANNED</span> describe the design for the hosted version; they are not live claims. We hold no security certifications (no SOC 2, no ISO 27001) and we will not pretend otherwise.</div>
+    <div class="honest"><strong>Honest status:</strong> MandateCheck is idea-stage. Mandate creation and verification run <strong>server-side today</strong> (<span class="mono">POST /api/mandates</span>, <span class="mono">POST /api/verify</span>) with HMAC-SHA256 signed tokens; your account, mandate list and local audit copy stay <strong>in your browser</strong> (localStorage). There are <strong>no authenticated server accounts or API keys yet</strong> — the limits that follow from that are listed plainly below. We hold <strong>no security certifications</strong> (no SOC 2, no ISO 27001) and will not pretend otherwise.</div>
 
     <div class="card prose">
       <h2>Trust model</h2>
       <p>Three parties, with deliberately unequal trust:</p>
       <ul>
-        <li><strong>The owner (you)</strong> is the only authority. Only the owner creates, scopes and revokes mandates.</li>
-        <li><strong>The agent</strong> is <em>not trusted</em>. It may be prompt-injected, buggy, or simply over-eager. It holds a mandate token, but the token alone grants nothing — every action must pass a check first.</li>
-        <li><strong>The verifier</strong> is the gate. Before the agent acts, it asks one question — <em>"may I do this action, for this amount, right now?"</em> — and gets <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason.</li>
+        <li><strong>The owner (you)</strong> is the only authority. Only the owner should create, scope and retire mandates.</li>
+        <li><strong>The agent</strong> is <em>not trusted</em>. It may be prompt-injected, buggy, or simply over-eager. Holding a token grants nothing by itself — every action must pass a check first, and the check must run in code the agent cannot modify.</li>
+        <li><strong>The verifier</strong> is the gate. Before the agent acts, your backend asks one question — <em>“may this mandate do this action, for this amount, in this currency, right now?”</em> — and gets <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with a machine-readable code and a human-readable reason.</li>
       </ul>
-      <p>The default answer is <strong>no</strong>. An unknown mandate code, a mismatched action, an amount over the limit, an expired mandate, or a revoked mandate all return BLOCKED. There is no "allow if unsure" path. In the planned hosted version, verification happens server-side, where the agent cannot bypass or edit the check; in today's demo the same logic runs in your browser so you can test the model end to end.</p>
+      <p>The default answer is <strong>no</strong>. A malformed token, a bad signature, an expired mandate, a mismatched action or currency, or an amount over the limit all return BLOCKED. There is no “allow if unsure” path in the verifier — and your integration should mirror that: timeouts, 429s and 5xx mean <em>do not proceed</em> (fail closed).</p>
 
-      <h2>Mandate token design</h2>
-      <p>A mandate is the smallest permission that does the job, packaged as a token the agent presents at check time.</p>
-      <p><strong>Today (demo):</strong> creating a mandate generates a short code (for example <span class="mono">MND-DEMO01</span>, labeled DEMO) stored in your browser. The verifier looks the code up locally and checks action, amount, expiry and revocation status. The code is a lookup key, not a cryptographic credential — which is fine for a local demo and not enough for production.</p>
-      <p><strong>Planned (hosted):</strong> <span class="badge badge-demo">PLANNED</span> mandates become signed tokens, so scope cannot be edited by whoever holds them. The design:</p>
+      <h2>Mandate token design — live today</h2>
+      <p>A mandate is the smallest permission that does the job, packaged as a signed token your backend presents at check time:</p>
+      <div class="code" role="img" aria-label="Token format: base64url payload, a dot, then base64url HMAC-SHA256 signature"><span class="c"># token = base64url(payload) + "." + base64url(HMAC-SHA256(payload))</span>
+{ <span class="k">"agent"</span>: <span class="s">"support-bot"</span>, <span class="k">"action"</span>: <span class="s">"refund"</span>,
+  <span class="k">"maxAmount"</span>: 500, <span class="k">"currency"</span>: <span class="s">"INR"</span>,
+  <span class="k">"iat"</span>: 1766500000, <span class="k">"exp"</span>: 1769092000, <span class="k">"nonce"</span>: <span class="s">"…" </span>}</div>
       <div class="tbl-wrap" style="margin:14px 0"><table>
-        <thead><tr><th>Claim</th><th>Meaning</th></tr></thead>
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><td class="mono">iss</td><td>Issuer — the MandateCheck service that signed the token</td></tr>
-          <tr><td class="mono">sub</td><td>Subject — the one agent this mandate belongs to</td></tr>
+          <tr><td class="mono">agent</td><td>The one agent this mandate belongs to</td></tr>
           <tr><td class="mono">action</td><td>The single allowed action (e.g. <span class="mono">refund</span>) — nothing else</td></tr>
-          <tr><td class="mono">max_amount</td><td>Ceiling per action; anything above it is BLOCKED</td></tr>
-          <tr><td class="mono">exp</td><td>Expiry timestamp — mandates die on schedule, not "someday"</td></tr>
-          <tr><td class="mono">jti</td><td>Unique token ID, so one mandate can be revoked without touching others</td></tr>
+          <tr><td class="mono">maxAmount</td><td>Ceiling <em>per action</em>; anything above it is BLOCKED (<span class="mono">over_limit</span>)</td></tr>
+          <tr><td class="mono">currency</td><td>ISO currency the limit is denominated in; a different currency is BLOCKED (<span class="mono">currency_mismatch</span>)</td></tr>
+          <tr><td class="mono">iat / exp</td><td>Issued-at and expiry timestamps — mandates die on schedule (<span class="mono">expired</span>)</td></tr>
+          <tr><td class="mono">nonce</td><td>Unique mandate ID, used for the registry/revocation lookup and audit correlation</td></tr>
         </tbody>
       </table></div>
       <ul>
-        <li><strong>Signed:</strong> the token is signed by the issuer (asymmetric signature, e.g. Ed25519) so any tampering with scope, amount or expiry invalidates it.</li>
-        <li><strong>Scoped:</strong> one agent, one action, one amount ceiling. A refund mandate can never be stretched into a data export.</li>
-        <li><strong>Expiring:</strong> short-lived by design. Renewal means the owner issues a fresh mandate — permission is re-granted, never silently extended.</li>
-        <li><strong>Checked, not just presented:</strong> a valid signature is necessary but not sufficient — the verifier also checks expiry and revocation status on every single check.</li>
+        <li><strong>Signed with HMAC-SHA256:</strong> the signature is computed server-side with a secret held only in a server environment variable — never in code, never sent to the client. Editing agent, action, amount, currency or expiry invalidates the signature (<span class="mono">bad_signature</span>).</li>
+        <li><strong>Timing-safe comparison:</strong> verification compares signatures with a constant-time equality check, so response timing does not leak how much of a forged signature was correct.</li>
+        <li><strong>Checked in order:</strong> token format → signature → payload validity → expiry → action → currency → amount → registry revocation (when the store is configured). A tampered token is always BLOCKED.</li>
+        <li><strong>Bearer credential:</strong> anyone holding a valid token can present it until it expires. Keep tokens server-side, out of prompts and client code, and prefer short expiries.</li>
+        <li><strong>Input limits at creation:</strong> action must match <span class="mono">^[a-z0-9_-]{1,40}$</span>, max amount must be &gt; 0 and ≤ 1,000,000,000, expiry ≤ 8,760 hours (one year).</li>
       </ul>
 
-      <h2>Least privilege, by construction</h2>
+      <h2>Rate limits</h2>
       <ul>
-        <li>One mandate = one agent + one action + one amount limit + one expiry. There is no "admin" mandate and no wildcard action.</li>
-        <li>Separate agents get separate mandates, so revoking one agent never breaks the others — unlike a shared API key.</li>
-        <li>Short expiries are the default habit: grant for the task window, not forever.</li>
-        <li>Demo API keys on the dashboard are fake and labeled DEMO — they authenticate nowhere. Real keys <span class="badge badge-demo">PLANNED</span> will be scoped per workspace, shown once at creation, stored hashed server-side, and revocable individually.</li>
+        <li><strong>Mandate creation:</strong> 30 requests/minute per IP, then HTTP 429 (<span class="mono">rate_limited</span>) with <span class="mono">Retry-After: 60</span>.</li>
+        <li><strong>Verification:</strong> 120 requests/minute per IP, then HTTP 429.</li>
+        <li><strong>Honest caveat:</strong> counters are best-effort and per server instance (in-memory), so they blunt abuse and accidents rather than guarantee a hard global quota. Per-account quotas arrive with authenticated accounts <span class="badge badge-planned">PLANNED</span>.</li>
       </ul>
 
       <h2>Audit log</h2>
-      <p>Every verification — allowed <em>and</em> blocked — writes an audit record: timestamp, mandate code, agent, action, amount, verdict, and the human-readable reason. Blocked attempts are evidence too, not noise to discard.</p>
+      <p>Every create and verify event — allowed <em>and</em> blocked — is written to the server audit log when storage is configured, with minimal fields only: time, event, verdict, action, amount, currency and a short nonce prefix. No token, no signature, no agent work product. Blocked attempts are evidence too, not noise to discard.</p>
       <ul>
-        <li><strong>Today (demo):</strong> the log lives in your browser, is visible on the <a href="dashboard.html">dashboard</a>, and can be exported as JSON. Clearing browser data deletes it — it is your copy, on your device.</li>
-        <li><strong>Planned (hosted):</strong> <span class="badge badge-demo">PLANNED</span> append-only server-side logs, so an agent (or a compromised key) cannot rewrite history after the fact, with export and webhook delivery for your own systems.</li>
+        <li><strong>Read:</strong> <span class="mono">GET /api/audit?limit=50</span> returns newest first, limit capped at 100. If storage is not configured on a deployment, it returns 501 honestly instead of fake data.</li>
+        <li><strong>Local copy:</strong> the dashboard also keeps your own audit view in your browser, exportable as JSON. Clearing browser data deletes that copy.</li>
+        <li><strong>Planned:</strong> <span class="badge badge-planned">PLANNED</span> per-account, append-only audit with export and webhooks, so history cannot be rewritten after the fact.</li>
       </ul>
 
-      <h2>Revocation</h2>
-      <p>Revoking a mandate takes effect on the <strong>very next check</strong> — the verifier consults current revocation status every time, so there is no cache window where a revoked agent keeps acting. This works today in the demo (revoke a mandate, re-run the verifier, watch it BLOCK) and is a core design requirement of the hosted version, where revocation is checked server-side by token ID (<span class="mono">jti</span>). Expiry is the automatic backstop: even if you forget to revoke, the mandate dies at its expiry time.</p>
+      <h2>Revocation &amp; expiry</h2>
+      <p>Expiry is enforced on every verification — an expired mandate always BLOCKS. Server-side revocation is only partially there today, and we will say so plainly:</p>
+      <ul>
+        <li>The verifier consults a mandate registry (when configured) and BLOCKS a mandate whose record is marked revoked (<span class="mono">revoked</span>).</li>
+        <li>There is <strong>no public revoke endpoint yet</strong>, and revoking in the dashboard removes the mandate <em>locally</em> — a signed token already handed out <strong>remains valid until expiry</strong>. The dashboard says exactly this when you revoke a token.</li>
+        <li>Until authenticated revocation ships <span class="badge badge-planned">PLANNED</span>, treat expiry as your revocation mechanism: issue short-lived mandates (hours or days, not months) for anything sensitive.</li>
+      </ul>
+
+      <h2>Honest limits — what is not protected yet</h2>
+      <div class="sec-grid" style="margin:14px 0">
+        <article class="card limit-card"><span class="badge badge-planned">UNTIL AUTH SHIPS</span><h3>Public mandate creation</h3><p><span class="mono">POST /api/mandates</span> requires no account or API key today — anyone can mint a mandate naming any agent. That is fine for evaluating the check, and it means a token proves <em>scope</em>, not <em>who authorized it</em>. Do not treat a self-minted token as owner approval in production; gate creation behind your own backend until authenticated issuance ships.</p></article>
+        <article class="card limit-card"><span class="badge badge-planned">UNTIL AUTH SHIPS</span><h3>Public-read audit log</h3><p><span class="mono">GET /api/audit</span> is readable without authentication today. Entries are minimal (no tokens or secrets), but event metadata — actions, amounts, currencies, timing — is visible to anyone who asks. Do not put sensitive identifiers in agent or action names until per-account audit access ships.</p></article>
+        <article class="card limit-card"><span class="badge badge-planned">PLANNED</span><h3>Per-action limits only</h3><p>The ceiling applies to each action individually. Repeated or split actions under the limit each pass; cumulative daily/monthly budgets and velocity checks are planned, not live. Pair short expiries with audit review in the meantime.</p></article>
+        <article class="card limit-card"><span class="badge badge-planned">PLANNED</span><h3>No server accounts or API keys</h3><p>Dashboard accounts, demo API keys and webhook test logs are browser-local simulations, labeled DEMO, and authenticate nowhere. Planned: server accounts with proper password hashing (bcrypt/argon2 + salt), hashed scoped API keys shown once, and authenticated mandate issuance, revocation and audit.</p></article>
+      </div>
 
       <h2>Data handling — exactly as it is</h2>
       <ul>
-        <li><strong>Demo data stays in your browser.</strong> Account, mandate list, audit log, demo API keys and webhook test logs are stored in localStorage on this device. The live API receives only the mandate fields you submit for create/verify (agent, action, amount, expiry / token). The webhook tester on the dashboard is a simulation — it does not make external requests.</li>
-        <li><strong>Demo password handling:</strong> the demo stores only a locally hashed digest (a demo-grade hash, never the plain password) in your browser. That is appropriate for a local demo and explicitly <em>not</em> production authentication.</li>
-        <li><strong>Planned backend:</strong> <span class="badge badge-demo">PLANNED</span> server accounts with proper password hashing (bcrypt/argon2 + salt), hashed API keys, encrypted transport (HTTPS everywhere), and data minimization — mandates and audit records only, no content of the agent's work beyond what a check needs.</li>
+        <li><strong>In your browser:</strong> account, mandate list, local audit copy, demo keys and settings live in localStorage on this device. The demo password is stored only as a locally hashed digest — appropriate for a local demo, explicitly <em>not</em> production authentication.</li>
+        <li><strong>Sent to the API:</strong> only the mandate fields needed to create/verify (agent, action, amount, currency, expiry / token). MandateCheck never sees your payment credentials and does not process payments.</li>
+        <li><strong>Secrets:</strong> the HMAC signing secret and store credentials exist only as server environment variables. If the signing secret ever leaked, every outstanding token would need to expire or be re-issued under a rotated secret — one more reason to keep expiries short.</li>
         <li>See the <a href="privacy.html">Privacy Policy</a> for the full data picture.</li>
       </ul>
 
       <h2>Responsible disclosure</h2>
       <p>If you find a security issue in MandateCheck — in this demo or, later, the hosted service — please tell us before telling the world, and we will do the same courtesy in return: acknowledge, fix, and credit you if you would like.</p>
       <ul>
-        <li>Report via the <a href="contact.html">contact page</a> with "Security" in your message, plus steps to reproduce.</li>
+        <li>Report via the <a href="contact.html">contact page</a> with “Security” in your message, plus steps to reproduce.</li>
         <li>Please do not access, modify or exfiltrate anyone else's data while testing, and give us a reasonable window to fix before public disclosure.</li>
-        <li>Honest note: there is no bug bounty programme yet — we are idea-stage with no revenue. Reports are still genuinely welcome and will be taken seriously.</li>
+        <li>Honest note: there is no bug bounty programme yet — we are idea-stage with no revenue. Reports are still genuinely welcome and will be taken seriously. The public-creation and public-audit limits above are known and documented, so reports about them, while appreciated, are not new findings.</li>
       </ul>
 
       <h2>See it work</h2>
-      <p>Create a mandate, try to break its scope in the verifier, revoke it, and watch the audit log record every attempt.</p>
-      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="dashboard.html">Open dashboard</a><a class="btn" href="about.html">About the product</a></div>
+      <p>Create a mandate, try to break its scope in the verifier — over the limit, wrong action, wrong currency, tampered token — and watch the audit log record every attempt.</p>
+      <div class="flex mt"><a class="btn btn-primary" href="signup.html">Sign up free →</a><a class="btn" href="dashboard.html">Open dashboard</a><a class="btn" href="integrations.html">Integration guides</a></div>
     </div>
   </div></section>
 </main>
-
 <footer><div class="wrap">
-  <div class="foot-grid">
+  <div class="foot-grid sitemap">
     <div class="foot-brand">
       <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
-      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+      <p>The permission layer for AI agent commerce. Account &amp; audit log stay in your browser; mandate create/verify use the live signed-token API. No payments are collected.</p>
     </div>
     <div class="foot-col"><h4>Product</h4>
-      <a href="index.html#features">Features</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="security.html">Security</a>
-      <a href="faq.html">FAQ</a>
-      <a href="signup.html">Sign up free</a>
-      <a href="login.html">Log in</a>
+      <a href="index.html">Home</a><a href="index.html#features">Features</a><a href="pricing.html">Pricing</a>
+      <a href="use-cases.html">Use Cases</a><a href="compare.html">Compare</a><a href="changelog.html">Changelog</a><a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Developers</h4>
+      <a href="docs.html">Docs</a><a href="api.html">API Reference</a><a href="developers.html">Developers</a>
+      <a href="integrations.html">Integrations</a><a href="guides.html">Guides</a><a href="security.html">Security</a>
     </div>
     <div class="foot-col"><h4>Company</h4>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="index.html#how">How it works</a>
+      <a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <a href="signup.html">Sign up free</a><a href="login.html">Log in</a><a href="dashboard.html">Dashboard</a><a href="settings.html">Settings</a>
     </div>
     <div class="foot-col"><h4>Legal</h4>
-      <a href="terms.html">Terms of Service</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="refund.html">Refund Policy</a>
+      <a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund Policy</a>
     </div>
   </div>
   <div class="foot-bottom">
     <span>© 2026 MandateCheck. All rights reserved.</span>
-    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+    <span>Demo / idea stage — no security certifications; limits above are current.</span>
   </div>
 </div></footer>
 <div class="toast" id="toast"></div>
