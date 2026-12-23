@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog — MandateCheck</title>
+<meta name="description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MandateCheck">
+<meta property="og:title" content="Changelog — MandateCheck">
+<meta property="og:description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<meta property="og:url" content="https://mandatecheck-nine.vercel.app/changelog.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Changelog — MandateCheck">
+<meta name="twitter:description" content="MandateCheck changelog: honest release notes from the first landing page and browser demo to the universal upgrade — what shipped, and what is still planned.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%237c3aed'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow"></div>
+<nav class="top"><div class="nav-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html#features">Features</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="faq.html">FAQ</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-cta" id="navCta">
+    <a class="btn btn-sm btn-ghost" href="login.html">Log in</a>
+    <a class="btn btn-sm btn-primary" href="signup.html">Sign up free</a>
+  </div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
+</div></nav>
+
+<main>
+  <section class="page-hero"><div class="wrap" style="max-width:820px">
+    <div class="sec-tag">Changelog</div>
+    <h1 class="sec-title">What shipped, honestly</h1>
+    <p class="sec-sub">Every entry below is something that actually went live. Planned work is labeled planned — never dressed up as shipped.</p>
+    <div class="card prose">
+      <h2>v0.3 — Universal upgrade <span class="badge badge-demo">December 2026</span></h2>
+      <p>The site grows from a demo into a full product surface, so a visitor can evaluate MandateCheck without guessing:</p>
+      <ul>
+        <li><strong>Docs &amp; API reference</strong> — how mandates, verification and the audit log work, and the planned hosted API shape, clearly labeled as design-stage.</li>
+        <li><strong>Developers page</strong> — integration model, example checks, and what a server-side verification flow will look like.</li>
+        <li><strong>Guides</strong> — practical explainers on agent payment permissions, AI-agent fraud prevention, and how mandate tokens work.</li>
+        <li><strong>Use cases, integrations, security &amp; compare pages</strong> — where MandateCheck fits, and where it honestly does not yet.</li>
+        <li><strong>Changelog, status, sitemap &amp; 404</strong> — this page, an honest status page (no invented uptime numbers), and the plumbing search engines expect.</li>
+      </ul>
+      <h2>v0.2 — Twelve-page product site <span class="badge badge-demo">December 2026</span></h2>
+      <ul>
+        <li>Full site around the demo: about, FAQ, pricing, contact, signup, login, dashboard, settings, privacy, terms and refund pages.</li>
+        <li>Pricing stated honestly: the browser demo is free; hosted Team / Scale tiers are planned and not purchasable yet.</li>
+        <li>Legal pages written for what the product actually is today — local-only demo data, no server, no payment collected.</li>
+      </ul>
+      <h2>v0.1 — Landing page + working demo <span class="badge badge-demo">December 2026</span></h2>
+      <ul>
+        <li>First public landing page: the problem (agents can spend money — who checks they are allowed?) and the mandate model.</li>
+        <li>Working browser demo: create a scoped, expiring mandate, run a verification, get <strong>ALLOWED</strong> or <strong>BLOCKED</strong> with the exact reason.</li>
+        <li>Audit log of every check, and one-click revoke — all stored locally in your browser via localStorage. No server, no account on our side, no data leaves your device.</li>
+      </ul>
+      <h2>Planned — not shipped yet</h2>
+      <ul>
+        <li><strong>Hosted verification API</strong> — server-side checks an agent cannot bypass, with API keys. Currently at design stage; see the <a href="status.html">status page</a>.</li>
+        <li><strong>Backend accounts &amp; shared audit logs</strong> — real sign-in, team workspaces, webhooks on blocked actions.</li>
+        <li><strong>Paid Team / Scale plans</strong> — only once the hosted API is real. Until then, nothing is for sale and no card is ever asked for.</li>
+      </ul>
+      <p>Want a say in what ships next? Tell us on the <a href="contact.html">contact page</a>, or try the <a href="signup.html">free demo</a>.</p>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="index.html"><span class="logo-mark">🛡️</span>Mandate<span>Check</span></a>
+      <p>Permission checks for AI agents. Account & audit log stay in your browser; mandate create/verify use the live signed-token API.</p>
+    </div>
+    <div class="foot-col"><h4>Product</h4>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="status.html">Status</a>
+    </div>
+    <div class="foot-col"><h4>Company</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#how">How it works</a>
+      <a href="signup.html">Sign up free</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="foot-col"><h4>Legal</h4>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 MandateCheck. All rights reserved.</span>
+    <span>Demo / idea stage — paid plans are planned, not live yet.</span>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
