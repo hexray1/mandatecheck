@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mandatecheck-nine.vercel.app/sitemap.xml
